@@ -21,8 +21,10 @@ jobs:
 
       - name: LibreOffice, Poppler & Python-Pakete installieren
         run: |
+          echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | sudo debconf-set-selections
           sudo apt-get update
-          sudo apt-get install -y libreoffice poppler-utils
+          sudo apt-get install -y libreoffice poppler-utils fonts-crosextra-carlito ttf-mscorefonts-installer
+          sudo fc-cache -f -v
           pip install pillow
 
       - name: Geänderte PPTX-Dateien finden und konvertieren
