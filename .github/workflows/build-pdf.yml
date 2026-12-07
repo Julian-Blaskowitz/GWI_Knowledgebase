@@ -1,0 +1,67 @@
+name: Build Gesamt-PDF aus aktiv
+
+on:
+  workflow_dispatch: # Ermöglicht den manuellen Start-Button in GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Marp CLI installieren
+        run: npm install -g @marp-team/marp-cli
+
+      - name: Markdown-Dateien aus aktiv/ kombinieren
+        run: |
+          python3 - << 'EOF'
+          import os
+          import re
+
+          # Alle .md-Dateien in aktiv/ rekursiv und alphabetisch sammeln
+          md_files = []
+          for root, _, files in os.walk("aktiv"):
+              for f in files:
+                  if f.endswith(".md"):
+                      md_files.append(os.path.join(root, f))
+          md_files.sort()
+
+          combined_slides = []
+
+          for idx, file_path in enumerate(md_files):
+              with open(file_path, "r", encoding="utf-8") as file:
+                  content = file.read().strip()
+
+              # YAML-Header (--- ... ---) ab der zweiten Datei entfernen
+              if idx > 0 and content.startswith("---"):
+                  parts = content.split("---", 2)
+                  if len(parts) >= 3:
+                      content = parts[2].strip()
+
+              # Relative Bildpfade (z. B. ../../assets/...) auf Root-Ebene (assets/...) anpassen
+              content = re.sub(r'\((\.\./)+assets/', '(assets/', content)
+              combined_slides.append(content)
+
+          # Gesamt-Markdown mit Folientrennern schreiben
+          with open("combined_deck.md", "w", encoding="utf-8") as out:
+              out.write("\n\n---\n\n".join(combined_slides))
+          EOF
+
+      - name: Gesamt-PDF mit Marp generieren
+        run: marp combined_deck.md --pdf --allow-local-files -o GWI_Gesamt.pdf
+
+      - name: Temporäre Datei löschen & PDF committen
+        run: |
+          rm combined_deck.md
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add GWI_Gesamt.pdf
+          if ! git diff --staged --quiet; then
+            git commit -m "docs: Gesamt-PDF aus aktiv/ aktualisiert [skip ci]"
+            git push
+          fi
