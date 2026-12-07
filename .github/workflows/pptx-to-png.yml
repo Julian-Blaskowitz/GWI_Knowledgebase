@@ -1,4 +1,4 @@
-ame: Convert PPTX to PNG
+name: Convert PPTX to PNG
 
 on:
   push:
