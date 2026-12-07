@@ -1,0 +1,21 @@
+# Automatisierter PowerPoint-zu-PNG-Workflow (`pptx-to-png.yml`)
+
+Dieser Workflow wandelt PowerPoint-Dateien (`.pptx`) automatisch in zugeschnittene PNG-Grafiken für Marp-Präsentationen um.
+
+## Auslöser (Trigger)
+Der Workflow startet automatisch bei jedem Push/Upload, wenn eine `.pptx`-Datei in folgenden Pfaden hinzugefügt oder geändert wird:
+* `aktiv/**/*.pptx`
+* `passiv/**/*.pptx`
+
+## Ablauf im Detail
+1. **Ordnerstruktur spiegeln:** Für jede geänderte `.pptx`-Datei wird unter `assets/` derselbe Unterordnerpfad angelegt, falls noch nicht vorhanden (ohne `aktiv/` bzw. `passiv/`).  
+   *Beispiel:* `aktiv/01-einleitung/Modell.pptx` wird zu `assets/01-einleitung/Modell.png` gespiegelt.
+2. **Rendering (300 DPI):** LibreOffice konvertiert die Datei in ein PDF, anschließend rendert `pdftoppm` **ausschließlich Folie 1** mit 300 DPI als PNG.
+3. **Auto-Crop & Zentrierung:** Ein Python-Skript (`Pillow`) liest die Hintergrundfarbe oben links aus, schneidet leere Ränder rechteckig bis zum Inhalt ab und fügt einen gleichmäßigen Rand von **20 Pixeln** hinzu.
+4. **Auto-Commit:** Die generierten PNGs werden vom `github-actions[bot]` mit `[skip ci]` committet (verhindert Endlosschleifen).
+
+## Wichtige Regeln & Anpassungen
+* **Nur Folie 1:** Pro Diagramm immer eine eigene `.pptx`-Datei mit genau einer Folie anlegen.
+* **Dateiendung:** Muss kleingeschrieben `.pptx` sein.
+* **Randbreite ändern:** In `pptx-to-png.yml` den Wert `PADDING_PX = 20` anpassen.
+* **Auflösung ändern:** In `pptx-to-png.yml` den Parameter `"-r", "300"` (z. B. auf `"150"`) anpassen.
