@@ -1,4 +1,4 @@
-name: Convert PPTX to PNG
+ame: Convert PPTX to PNG
 
 on:
   push:
@@ -30,6 +30,7 @@ jobs:
       - name: Geänderte PPTX-Dateien finden und konvertieren
         run: |
           python3 - << 'EOF'
+          import glob
           import os
           import subprocess
           from PIL import Image, ImageChops, ImageOps
@@ -52,11 +53,13 @@ jobs:
                       final_img = ImageOps.expand(cropped, border=padding, fill=bg_color)
                       final_img.save(img_path, "PNG")
 
-          # Geänderte/neue Dateien aus dem letzten Commit ermitteln
-          cmd = ["git", "diff", "--name-only", "--diff-filter=AM", "HEAD~1", "HEAD"]
-          changed_files = subprocess.check_output(cmd).decode("utf-8").splitlines()
+          # Geänderte, neue UND gelöschte Dateien aus dem letzten Commit ermitteln
+          cmd = ["git", "diff", "--name-status", "--diff-filter=AMD", "HEAD~1", "HEAD"]
+          changes = subprocess.check_output(cmd).decode("utf-8").splitlines()
 
-          for file_path in changed_files:
+          for line in changes:
+              status, file_path = line.split("\t", 1)
+
               if not file_path.endswith(".pptx"):
                   continue
               if not (file_path.startswith("aktiv/") or file_path.startswith("passiv/")):
@@ -67,9 +70,22 @@ jobs:
               sub_path = os.path.join(*parts[1:])
               target_png = os.path.join("assets", os.path.splitext(sub_path)[0] + ".png")
               target_dir = os.path.dirname(target_png)
-              os.makedirs(target_dir, exist_ok=True)
 
+              # Vorhandenes Zielbild immer zuerst löschen (egal ob Update oder Löschung)
+              if os.path.exists(target_png):
+                  print(f"Lösche altes Bild: {target_png}")
+                  os.remove(target_png)
+
+              # Falls die PPTX-Datei im Commit gelöscht wurde, hier aufhören
+              if status == "D":
+                  continue
+
+              os.makedirs(target_dir, exist_ok=True)
               print(f"Konvertiere: {file_path} -> {target_png}")
+
+              # Temporäre Dateien in /tmp vorab bereinigen
+              for tmp_old in glob.glob("/tmp/slide_export*.png"):
+                  os.remove(tmp_old)
 
               # 1. PPTX zu PDF konvertieren (erhält Vektorschärfe)
               subprocess.run([
@@ -97,14 +113,15 @@ jobs:
               if generated_png:
                   os.replace(generated_png, target_png)
                   crop_and_center(target_png, padding=PADDING_PX)
-                  os.remove(tmp_pdf)
+                  if os.path.exists(tmp_pdf):
+                      os.remove(tmp_pdf)
           EOF
 
       - name: Generierte PNGs committen und pushen
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
-          git add assets/
+          git add -A assets/
           if ! git diff --staged --quiet; then
             git commit -m "chore: PNG-Assets aus PowerPoint generiert [skip ci]"
             git push
