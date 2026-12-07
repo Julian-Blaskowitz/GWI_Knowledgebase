@@ -76,4 +76,4 @@ style: |
   * ***Value in Use*** auf der Seite der Kunden.
 * Die **Gebrauchstauglichkeit** (Usability) und das **Nutzungserlebnis** (User Experience) sind für die erfolgreiche Nutzung von Informationssystemen erfolgskritisch!
 
-![Usability und Nutzungserlebnis](../../assets/01-einleitung/Usability_und_Nutzungserlebnis.png)
+![Usability und Nutzungserlebnis](../../assets/Nutzungsorientierung_in_der_Wirtschaftsinformatik/Usability_und_Nutzungserlebnis.png)
