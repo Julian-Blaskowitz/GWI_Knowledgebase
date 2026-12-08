@@ -90,8 +90,9 @@ jobs:
                   powerpoint.Quit()
 
       - name: Generierte PNGs committen und pushen
+        shell: cmd
         run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.email "41898282+github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
           git add -A assets/
           git diff --staged --quiet || (git commit -m "chore: PNG-Assets aus PowerPoint generiert [skip ci]" && git push)
