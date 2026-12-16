@@ -32,13 +32,13 @@ jobs:
           md_files.sort()
 
           global_frontmatter = textwrap.dedent("""\
-              ---
-              marp: true
-              theme: global_css
-              header: 'Platzhalter'
-              paginate: true
-              footer: ''
-              ---""")
+            ---
+            marp: true
+            theme: global_css
+            header: '&nbsp;'
+            footer: '&nbsp;'
+            paginate: true
+            ---""")
 
           combined_slides = []
 
