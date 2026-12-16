@@ -85,14 +85,14 @@ footer::before {
   left: 0;
 }
 
-/* 2. Mittiger Text
+/* 2. Mittiger Text */
 footer::after {
   content: "Grundlagen der Wirtschaftsinformatik (GWI)";
   width: 100%;
   text-align: center;
 }
 
-/* 3. Seitenzahl rechts
+/* 3. Seitenzahl rechts */
 section::after {
   position: absolute;
   bottom: 25px;
