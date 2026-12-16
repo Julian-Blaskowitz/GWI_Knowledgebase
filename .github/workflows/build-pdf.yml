@@ -53,7 +53,7 @@ jobs:
           EOF
 
        - name: Gesamt-PDF mit Marp generieren
-        run: marp combined_deck.md --theme ./assets/global_css.css --pdf --allow-local-files -o GWI_Gesamt.pdf
+         run: marp combined_deck.md --theme ./assets/global_css.css --pdf --allow-local-files -o GWI_Gesamt.pdf
 
       - name: Temporäre Datei löschen & PDF committen
         run: |
