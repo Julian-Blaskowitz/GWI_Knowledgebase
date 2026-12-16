@@ -70,14 +70,29 @@ footer {
   position: absolute;
   bottom: 25px;
   left: 70px;
-  right: 120px;
+  right: 70px; /* gleiche Breite wie der Rest der Folie für echte Zentrierung */
   font-size: 13px;
   font-weight: 700;
   color: #1a1a1a;
   display: flex;
-  justify-content: space-between;
+  align-items: center;
 }
 
+/* 1. Linker Text */
+footer::before {
+  content: "Prof. Dr. Henning Ahlf";
+  position: absolute;
+  left: 0;
+}
+
+/* 2. Mittiger Text
+footer::after {
+  content: "Grundlagen der Wirtschaftsinformatik (GWI)";
+  width: 100%;
+  text-align: center;
+}
+
+/* 3. Seitenzahl rechts
 section::after {
   position: absolute;
   bottom: 25px;
