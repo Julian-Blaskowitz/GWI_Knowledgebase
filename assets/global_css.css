@@ -10,6 +10,18 @@ section {
   justify-content: flex-start;
 }
 
+/* Aktiver Unterpunkt (schmaler Balken + Pfeil nur auf dieser Zeile) */
+section.agenda ul li strong {
+  display: block;
+  font-weight: 400; /* Bleibt normale Schriftstärke wie auf Screenshot 2 */
+  background-color: #d9d9d9;
+  border-right: 55px solid #8ab833;
+  padding: 2px 15px 2px 8px;
+  margin-left: -8px;
+  position: relative;
+}
+
+
 h1 {
   font-size: 34px;
   font-weight: 400;
