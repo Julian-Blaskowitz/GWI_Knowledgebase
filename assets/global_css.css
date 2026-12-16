@@ -52,11 +52,11 @@ header {
   right: 70px;
   left: 70px;
   height: 55px;
-  
-  /* NEU: Text-Styling & Ausrichtung */
   display: flex;
-  align-items: center; /* Zentriert den Text vertikal auf Höhe des Logos */
+  align-items: center;
+  justify-content: space-between; /* Schiebt ::before nach links und ::after nach rechts */
   font-size: 16px;
+  font-weight: 700;
   color: #333333;
   z-index: 10;
 
@@ -64,6 +64,15 @@ header {
   background-repeat: no-repeat;
   background-position: right center;
   background-size: contain;
+}
+
+header::before {
+  content: "Westfälische Hochschule";
+}
+
+/* Optional: Text rechts im Header (falls du erstmal Text statt Logo testen willst) */
+header::after {
+  content: "WHS";
 }
 
 footer {
