@@ -1,7 +1,7 @@
 name: Build Gesamt-PDF aus aktiv
 
 on:
-  workflow_dispatch: # Ermöglicht den manuellen Start-Button in GitHub
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -23,7 +23,6 @@ jobs:
           import os
           import re
 
-          # Alle .md-Dateien in aktiv/ rekursiv und alphabetisch sammeln
           md_files = []
           for root, _, files in os.walk("aktiv"):
               for f in files:
@@ -37,24 +36,20 @@ jobs:
               with open(file_path, "r", encoding="utf-8") as file:
                   content = file.read().strip()
 
-              # YAML-Header (--- ... ---) ab der zweiten Datei entfernen
               if idx > 0 and content.startswith("---"):
                   parts = content.split("---", 2)
                   if len(parts) >= 3:
                       content = parts[2].strip()
 
-              # Relative Bildpfade (z. B. ../../assets/...) auf Root-Ebene (assets/...) anpassen
               content = re.sub(r'\((\.\./)+assets/', '(assets/', content)
               combined_slides.append(content)
 
-          # Gesamt-Markdown mit Folientrennern schreiben
           with open("combined_deck.md", "w", encoding="utf-8") as out:
               out.write("\n\n---\n\n".join(combined_slides))
           EOF
 
       - name: Gesamt-PDF mit Marp generieren
         run: marp combined_deck.md --theme ./assets/global_css.css --pdf --allow-local-files -o GWI_Gesamt.pdf
-
 
       - name: Temporäre Datei löschen & PDF committen
         run: |
