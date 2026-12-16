@@ -1,6 +1,7 @@
 ---
 marp: true
 theme: global_css
+header: '![height:45px](../pfad/zum/logo.png)'
 ---
 # Forschung und Lehre in der Wirtschaftsinformatik
 
