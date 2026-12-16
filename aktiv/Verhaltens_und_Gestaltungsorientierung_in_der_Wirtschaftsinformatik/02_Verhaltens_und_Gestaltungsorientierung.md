@@ -1,6 +1,6 @@
 ---
 marp: true
-theme: global_css
+theme: global_css_fail
 ---
 
 # Verhaltens- und Gestaltungsorientierung in der Wirtschaftsinformatik (II)
