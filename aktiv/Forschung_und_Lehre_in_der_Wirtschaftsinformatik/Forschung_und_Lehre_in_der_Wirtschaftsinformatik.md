@@ -1,7 +1,7 @@
 ---
 marp: true
 theme: global_css
-header: '![height:45px](../../assets/whs-logo.png)'
+header: 'Project Overview | **2026**'
 ---
 # Forschung und Lehre in der Wirtschaftsinformatik
 
