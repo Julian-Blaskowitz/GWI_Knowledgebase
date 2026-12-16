@@ -1,13 +1,21 @@
 import json
 import os
-import glob
 
 JSON_DATEI = "Ueberschriften.json"
 DYNAMISCH_ORDNER = "dynamische_inhalte"
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 
+MARP_HEADER = """---
+marp: true
+theme: global_css
+paginate: true
+footer: "<span>Prof. Dr. Henning Ahlf</span><span>Grundlagen der Wirtschaftsinformatik (GWI)</span><span></span>"
+---
+
+"""
+
 def baue_3er_folie(kapitel_liste, block_idx, aktives_kap_nr=None, aktives_sub_nr=None):
-    """Baut eine Agenda-Folie für den 3er-Block (max. 3 Kapitel pro Folie)."""
+    """Baut den Folien-Inhalt für den 3er-Block (max. 3 Kapitel pro Folie)."""
     block = kapitel_liste[block_idx * 3 : (block_idx + 1) * 3]
     roemisch = ROMAN[block_idx] if block_idx < len(ROMAN) else str(block_idx + 1)
 
@@ -57,14 +65,14 @@ def main():
 
     anzahl_bloecke = (len(kapitel_liste) + 2) // 3
 
-    # 3. GESAMTÜBERSICHT ERSTELLEN (Ausnahme am Anfang: Alle Kapitel, max. 3 je Seite)
+    # 3. GESAMTÜBERSICHT ERSTELLEN (Header einmal ganz oben + max. 3 Kapitel je Seite)
     gesamt_uebersicht = [baue_3er_folie(kapitel_liste, b_idx) for b_idx in range(anzahl_bloecke)]
     gesamt_pfad = os.path.join(DYNAMISCH_ORDNER, "00_Gesamtuebersicht_Inhalt.md")
     with open(gesamt_pfad, "w", encoding="utf-8") as out:
-        out.write("\n\n---\n\n".join(gesamt_uebersicht) + "\n")
+        out.write(MARP_HEADER + "\n\n---\n\n".join(gesamt_uebersicht) + "\n")
     print(f"Erstellt: {gesamt_pfad}")
 
-    # 4. KAPITEL- & UNTERKAPITEL-FOLIEN ERSTELLEN
+    # 4. KAPITEL- & UNTERKAPITEL-FOLIEN ERSTELLEN (jeweils mit eigenem Header)
     for kap_idx, kap in enumerate(kapitel_liste):
         block_idx = kap_idx // 3
         kap_nr_clean = kap["number"].replace(".", "")
@@ -72,15 +80,16 @@ def main():
         # Kapitel-Startfolie
         kap_pfad = os.path.join(DYNAMISCH_ORDNER, f"{kap_nr_clean}.0_Kapitel_Inhalt.md")
         with open(kap_pfad, "w", encoding="utf-8") as out:
-            out.write(baue_3er_folie(kapitel_liste, block_idx, aktives_kap_nr=kap["number"]) + "\n")
+            out.write(MARP_HEADER + baue_3er_folie(kapitel_liste, block_idx, aktives_kap_nr=kap["number"]) + "\n")
         print(f"Erstellt: {kap_pfad}")
 
         # Unterkapitel-Folien
         for sub in kap["subtopics"]:
             sub_pfad = os.path.join(DYNAMISCH_ORDNER, f"{sub['number']}_Unterkapitel_Inhalt.md")
             with open(sub_pfad, "w", encoding="utf-8") as out:
-                out.write(baue_3er_folie(kapitel_liste, block_idx, aktives_sub_nr=sub["number"]) + "\n")
+                out.write(MARP_HEADER + baue_3er_folie(kapitel_liste, block_idx, aktives_sub_nr=sub["number"]) + "\n")
             print(f"Erstellt: {sub_pfad}")
 
 if __name__ == "__main__":
     main()
+
