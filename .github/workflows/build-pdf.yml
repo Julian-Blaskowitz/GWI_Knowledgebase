@@ -35,9 +35,8 @@ jobs:
               ---
               marp: true
               theme: global_css
-              header: '![height:45px](assets/whs-logo.png)'
+              header: 'Platzhalter'
               paginate: true
-              footer: <span>Prof. Dr. Henning Ahlf</span> <span>Grundlagen der Wirtschaftsinformatik (GWI)</span> <span></span>
               ---""")
 
           combined_slides = []
