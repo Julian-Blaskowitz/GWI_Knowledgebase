@@ -22,6 +22,7 @@ jobs:
           python3 - << 'EOF'
           import os
           import re
+          import textwrap
 
           md_files = []
           for root, _, files in os.walk("aktiv"):
@@ -30,13 +31,22 @@ jobs:
                       md_files.append(os.path.join(root, f))
           md_files.sort()
 
+          global_frontmatter = textwrap.dedent("""\
+              ---
+              marp: true
+              theme: global_css
+              header: '![height:45px](assets/whs-logo.png)'
+              paginate: true
+              footer: <span>Prof. Dr. Henning Ahlf</span> <span>Grundlagen der Wirtschaftsinformatik (GWI)</span> <span></span>
+              ---""")
+
           combined_slides = []
 
-          for idx, file_path in enumerate(md_files):
+          for file_path in md_files:
               with open(file_path, "r", encoding="utf-8") as file:
                   content = file.read().strip()
 
-              if idx > 0 and content.startswith("---"):
+              if content.startswith("---"):
                   parts = content.split("---", 2)
                   if len(parts) >= 3:
                       content = parts[2].strip()
@@ -44,8 +54,10 @@ jobs:
               content = re.sub(r'\((\.\./)+assets/', '(assets/', content)
               combined_slides.append(content)
 
+          full_content = global_frontmatter + "\n\n" + "\n\n---\n\n".join(combined_slides)
+
           with open("combined_deck.md", "w", encoding="utf-8") as out:
-              out.write("\n\n---\n\n".join(combined_slides))
+              out.write(full_content)
           EOF
 
       - name: Gesamt-PDF mit Marp generieren
@@ -61,3 +73,4 @@ jobs:
             git commit -m "docs: Gesamt-PDF aus aktiv/ aktualisiert [skip ci]"
             git push
           fi
+
