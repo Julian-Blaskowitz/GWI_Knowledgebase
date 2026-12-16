@@ -60,7 +60,7 @@ header {
   color: #333333;
   z-index: 10;
 
-  background-image: url('../whs-logo.PNG');
+  background-image: url('https://github.com/Julian-Blaskowitz/GWI_Knowledgebase/blob/main/assets/whs-logo.PNG?raw=true');
   background-repeat: no-repeat;
   background-position: right center;
   background-size: contain;
