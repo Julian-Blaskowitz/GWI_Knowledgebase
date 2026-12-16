@@ -44,8 +44,20 @@ li::before {
 }
 
 /* =========================================================
-   2. FUSSZEILE & SEITENZAHL
+   2. KOPF- & FUSSZEILE, SEITENZAHL
    ========================================================= */
+header {
+  position: absolute;
+  top: 30px;
+  right: 70px;
+  left: 70px;
+  height: 55px; /* Höhe der Kopfzeile */
+  background-image: url('./assets/whs-logo.png');
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: contain; /* Passt das Logo sauber in die 55px Höhe ein */
+}
+
 footer {
   position: absolute;
   bottom: 25px;
