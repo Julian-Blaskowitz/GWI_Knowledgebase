@@ -5,7 +5,7 @@ paginate: true
 footer: "<span>Prof. Dr. Henning Ahlf</span><span>Grundlagen der Wirtschaftsinformatik (GWI)</span><span></span>"
 ---
 
-# Was sind **unsere** Erwartungen an Sie?
+# Was sind unsere Erwartungen an Sie?
 
 - Aufmerksamkeit, Pünktlichkeit und **Konzentration**.
 - Eigenständige, **kritische Auseinandersetzung** mit den Inhalten.
