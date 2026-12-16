@@ -1,3 +1,10 @@
+---
+marp: true
+theme: global_css
+paginate: true
+footer: "<span>Prof. Dr. Henning Ahlf</span><span>Grundlagen der Wirtschaftsinformatik (GWI)</span><span></span>"
+---
+
 <!-- _class: agenda -->
 # Inhalt (I)
 
