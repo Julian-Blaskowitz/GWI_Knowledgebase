@@ -52,7 +52,7 @@ header {
   right: 70px;
   left: 70px;
   height: 55px; /* Höhe der Kopfzeile */
-  background-image: url('./whs-logo.png');
+  background-image: url('./whs-logo.PNG');
   background-repeat: no-repeat;
   background-position: right center;
   background-size: contain; /* Passt das Logo sauber in die 55px Höhe ein */
