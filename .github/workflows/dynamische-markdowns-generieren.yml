@@ -19,14 +19,26 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Node.js einrichten (für Marp CLI)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Marp CLI installieren
+        run: npm install -g @marp-team/marp-cli
+
       - name: Dynamische Markdowns generieren
         run: python .github/workflows/dynamische_markdowns_erstellen.py
+
+      - name: Vorschau-PDFs mit Marp erstellen
+        run: marp dynamische_inhalte/*.md --theme-set global_css.css --pdf --allow-local-files
 
       - name: Änderungen in dynamische_inhalte committen
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
           git add dynamische_inhalte/
-          git diff --staged --quiet || git commit -m "chore: dynamische_inhalte manuell aus Ueberschriften.json aktualisiert [skip ci]"
+          git diff --staged --quiet || git commit -m "chore: dynamische_inhalte (MD & PDF) aktualisiert [skip ci]"
           git push
+
 
