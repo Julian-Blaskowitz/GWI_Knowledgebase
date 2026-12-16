@@ -8,8 +8,9 @@ ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 MARP_HEADER = """---
 marp: true
 theme: global_css
+header: '&nbsp;'
+footer: '&nbsp;'
 paginate: true
-footer: "<span>Prof. Dr. Henning Ahlf</span><span>Grundlagen der Wirtschaftsinformatik (GWI)</span><span></span>"
 ---
 
 """
@@ -92,4 +93,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
