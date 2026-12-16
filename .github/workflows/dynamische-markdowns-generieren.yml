@@ -20,7 +20,7 @@ jobs:
           python-version: '3.11'
 
       - name: Dynamische Markdowns generieren
-        run: python workflows/generate_dynamic_md.py
+        run: python .github/workflows/dynamische_markdowns_erstellen.py
 
       - name: Änderungen in dynamische_inhalte committen
         run: |
@@ -29,3 +29,4 @@ jobs:
           git add dynamische_inhalte/
           git diff --staged --quiet || git commit -m "chore: dynamische_inhalte manuell aus Ueberschriften.json aktualisiert [skip ci]"
           git push
+
