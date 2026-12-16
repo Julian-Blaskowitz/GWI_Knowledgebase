@@ -60,7 +60,7 @@ header {
   color: #333333;
   z-index: 10;
 
-  background-image: url('./whs-logo.PNG');
+  background-image: url('../whs-logo.PNG');
   background-repeat: no-repeat;
   background-position: right center;
   background-size: contain;
