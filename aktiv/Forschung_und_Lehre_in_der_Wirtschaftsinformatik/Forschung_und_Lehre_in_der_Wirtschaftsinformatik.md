@@ -1,7 +1,7 @@
 ---
 marp: true
 theme: global_css
-header: '![height:45px](../pfad/zum/logo.png)'
+header: '![height:45px](../../assets/whs-logo.png)'
 ---
 # Forschung und Lehre in der Wirtschaftsinformatik
 
