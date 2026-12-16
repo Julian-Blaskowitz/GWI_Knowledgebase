@@ -37,6 +37,7 @@ jobs:
               theme: global_css
               header: 'Platzhalter'
               paginate: true
+              footer: ''
               ---""")
 
           combined_slides = []
