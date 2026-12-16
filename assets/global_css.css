@@ -6,22 +6,13 @@ section {
   background-color: #ffffff;
   color: #1a1a1a;
   font-family: 'Segoe UI', 'Calibri', 'Liberation Sans', sans-serif;
-  padding: 50px 70px;
+  padding: 50px 70px 75px 70px;
   justify-content: flex-start;
 }
 
-/* Aktiver Unterpunkt (schmaler Balken + Pfeil nur auf dieser Zeile) */
-section.agenda ul li strong {
-  display: block;
-  font-weight: 400; /* Bleibt normale Schriftstärke wie auf Screenshot 2 */
-  background-color: #d9d9d9;
-  border-right: 55px solid #8ab833;
-  padding: 2px 15px 2px 8px;
-  margin-left: -8px;
-  position: relative;
-}
-
-
+/* =========================================================
+   1. NORMALE INHALTSFOLIEN
+   ========================================================= */
 h1 {
   font-size: 34px;
   font-weight: 400;
@@ -50,4 +41,112 @@ li::before {
   width: 9px;
   height: 9px;
   background-color: #7ab51d;
+}
+
+/* =========================================================
+   2. FUSSZEILE & SEITENZAHL
+   ========================================================= */
+footer {
+  position: absolute;
+  bottom: 25px;
+  left: 70px;
+  right: 120px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a1a1a;
+  display: flex;
+  justify-content: space-between;
+}
+
+section::after {
+  position: absolute;
+  bottom: 25px;
+  right: 70px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+/* =========================================================
+   3. DYNAMISCHE INHALTSFOLIE (<!-- _class: agenda -->)
+   ========================================================= */
+section.agenda h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-top: 10px;
+  margin-bottom: 30px;
+}
+
+/* Grüne Quadrate auf der Agenda ausblenden & Abstände kompakt halten */
+section.agenda li::before {
+  display: none;
+}
+
+section.agenda li {
+  font-size: 18px;
+  line-height: 1.35;
+  padding-left: 0;
+  margin-bottom: 4px;
+}
+
+/* Nicht-aktive Hauptkapitel */
+section.agenda > p {
+  font-size: 23px;
+  margin: 16px 0 6px 20px;
+}
+
+section.agenda > ul {
+  margin: 0 0 12px 45px;
+}
+
+/* AKTIVES HAUPTKAPITEL (Grauer Kasten + Grüner Pfeil) */
+section.agenda blockquote {
+  background-color: #d9d9d9;
+  border: none;
+  margin: 12px 0;
+  padding: 12px 110px 12px 20px;
+  color: #1a1a1a;
+  position: relative;
+}
+
+section.agenda blockquote p {
+  font-size: 23px;
+  margin: 0 0 6px 0;
+}
+
+section.agenda blockquote ul {
+  margin: 0 0 0 25px;
+}
+
+/* Grüner Pfeil rechts im aktiven Hauptkapitel */
+section.agenda blockquote::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 90px;
+  height: 100%;
+  background-color: #7ab51d;
+  clip-path: polygon(28% 0%, 100% 0%, 100% 100%, 28% 100%, 0% 50%);
+}
+
+/* AKTIVER UNTERPUNKT (Schmaler grauer Balken + Grüner Pfeil) */
+section.agenda ul li strong {
+  display: block;
+  font-weight: 400;
+  background-color: #d9d9d9;
+  padding: 3px 110px 3px 10px;
+  margin-left: -10px;
+  position: relative;
+}
+
+section.agenda ul li strong::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 90px;
+  height: 100%;
+  background-color: #7ab51d;
+  clip-path: polygon(28% 0%, 100% 0%, 100% 100%, 28% 100%, 0% 50%);
 }
