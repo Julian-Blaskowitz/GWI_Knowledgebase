@@ -31,7 +31,7 @@ jobs:
         run: python .github/workflows/dynamische_markdowns_erstellen.py
 
       - name: Vorschau-PDFs mit Marp erstellen
-        run: marp dynamische_inhalte/*.md --theme-set global_css.css --pdf --allow-local-files
+        run: marp dynamische_inhalte/*.md --theme-set assets/global_css.css --pdf --allow-local-files
 
       - name: Änderungen in dynamische_inhalte committen
         run: |
