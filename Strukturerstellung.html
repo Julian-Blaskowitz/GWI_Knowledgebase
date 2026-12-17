@@ -35,6 +35,7 @@
       background: #fff; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
     }
     button:hover { background: #f3f4f6; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     button.primary:hover { background: var(--primary-hover); }
     button.danger { color: var(--danger); border-color: transparent; background: transparent; padding: 4px 8px; }
@@ -135,6 +136,60 @@
       background: var(--dyn-bg); border-color: var(--dyn-border); color: var(--dyn-text);
     }
     .assigned-item.drag-over-item { border-top: 2px solid var(--primary); }
+
+    /* Warte-Popup (Modal Overlay) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 35, 40, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .modal-backdrop.visible {
+      display: flex;
+    }
+    .modal-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 28px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    }
+    .modal-box h3 {
+      margin: 14px 0 8px 0;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .modal-box p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .modal-sub {
+      margin-top: 10px !important;
+      font-size: 12px !important;
+      color: var(--primary) !important;
+      font-weight: 600;
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid #eaeef2;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 <body>
@@ -145,7 +200,7 @@
     <input type="password" id="tokenInput" placeholder="GitHub Token (für Speichern)" size="30" />
     <button onclick="saveToken()">Token merken</button>
     <button onclick="loadFromGitHub()">Neu laden</button>
-    <button onclick="assignAndGenerateDynamicMarkdowns()">Dynamische Markdowns zuordnen</button>
+    <button id="updateDynBtn" onclick="updateDynamicMarkdowns()">Dynamische Markdowns aktualisieren</button>
     <button onclick="downloadJSON()">JSON herunterladen</button>
     <button class="primary" onclick="saveToGitHub()">Auf GitHub speichern</button>
   </div>
@@ -187,6 +242,16 @@
   </div>
 </div>
 
+<!-- Warte-Popup während Workflow-Ausführung -->
+<div id="waitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="waitModalTitle">
+  <div class="modal-box">
+    <div class="spinner"></div>
+    <h3 id="waitModalTitle">Bitte warten...</h3>
+    <p id="waitModalDesc">Der GitHub-Workflow erstellt gerade die aktuellen dynamischen Markdown-Dateien und Vorschau-PDFs. Dies kann bis zu einer Minute dauern.</p>
+    <p id="waitModalStep" class="modal-sub">Initialisiere...</p>
+  </div>
+</div>
+
 <script>
   const OWNER = "Julian-Blaskowitz";
   const REPO = "GWI_Knowledgebase";
@@ -212,6 +277,21 @@
     const el = document.getElementById("statusText");
     el.textContent = msg;
     el.style.color = isError ? "#cf222e" : "#656d76";
+  }
+
+  function showWaitModal(stepText) {
+    document.getElementById("waitModalStep").textContent = stepText || "Bitte warten...";
+    document.getElementById("waitModal").classList.add("visible");
+    document.getElementById("updateDynBtn").disabled = true;
+  }
+
+  function updateWaitModalStep(stepText) {
+    document.getElementById("waitModalStep").textContent = stepText;
+  }
+
+  function hideWaitModal() {
+    document.getElementById("waitModal").classList.remove("visible");
+    document.getElementById("updateDynBtn").disabled = false;
   }
 
   function saveToken() {
@@ -706,14 +786,16 @@
     }
   }
 
-  async function assignAndGenerateDynamicMarkdowns() {
+  async function updateDynamicMarkdowns() {
     const token = document.getElementById("tokenInput").value.trim();
     if (!token) {
       setStatus("Bitte zuerst oben ein GitHub Token eingeben.", true);
       return;
     }
 
+    showWaitModal("1/4 – Speichere aktuellen Stand als Vorlesungsstruktur_temp.json zwischen...");
     setStatus("Speichere aktuellen Stand als Vorlesungsstruktur_temp.json zwischen...");
+
     try {
       let tempSha = null;
       const checkRes = await fetch(`${API_BASE}/contents/${TEMP_STRUKTUR_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
@@ -742,7 +824,9 @@
         throw new Error(`Fehler beim Zwischenspeichern (Status ${putRes.status}).`);
       }
 
+      updateWaitModalStep("2/4 – Starte Workflow 'Dynamische Markdowns generieren'...");
       setStatus("Starte Workflow 'Dynamische Markdowns generieren'...");
+
       const wfListRes = await fetch(`${API_BASE}/actions/workflows`, { headers: getHeaders() });
       const wfListData = await wfListRes.json();
       const targetWf = (wfListData.workflows || []).find(w => w.name === WORKFLOW_NAME);
@@ -762,14 +846,20 @@
         throw new Error(`Workflow konnte nicht gestartet werden (Status ${dispatchRes.status}).`);
       }
 
-      setStatus("Workflow läuft (erstellt MD & PDF)... Bitte kurz warten.");
+      updateWaitModalStep("3/4 – Workflow läuft auf GitHub (erstellt MD & PDF)...");
+      setStatus("Workflow läuft (erstellt MD & PDF)... Bitte warten.");
+
       for (let attempt = 0; attempt < 24; attempt++) {
         await new Promise(r => setTimeout(r, 5000));
+        updateWaitModalStep(`3/4 – Workflow läuft auf GitHub (${(attempt + 1) * 5} Sek.)...`);
         const pollRes = await fetch(`${API_BASE}/contents/${TEMP_STRUKTUR_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
           headers: getHeaders()
         });
         if (pollRes.status === 404) break;
       }
+
+      updateWaitModalStep("4/4 – Lade aktualisierte dynamische Markdowns neu...");
+      setStatus("Lade aktualisierte dynamische Markdowns neu...");
 
       const resTree = await fetch(`${API_BASE}/git/trees/${BRANCH}?recursive=1&t=${Date.now()}`, {
         headers: getHeaders()
@@ -780,26 +870,12 @@
         .map(item => item.path.split("/").pop())
         .sort((a, b) => a.localeCompare(b));
 
-      const dynamicFilesSet = new Set(dynamicMarkdownFiles);
-      let addedCount = 0;
-
-      struktur.forEach(kap => {
-        kap.subtopics.forEach(sub => {
-          const expectedFile = sub.Unterkapitel.endsWith(".0")
-            ? `${sub.Unterkapitel}_Kapitel_Inhalt.md`
-            : `${sub.Unterkapitel}_Unterkapitel_Inhalt.md`;
-
-          if (dynamicFilesSet.has(expectedFile) && !sub.markdowns.includes(expectedFile)) {
-            sub.markdowns.unshift(expectedFile);
-            addedCount++;
-          }
-        });
-      });
-
       renderAll();
-      setStatus(`Fertig: Dynamische Markdowns aktualisiert und ${addedCount} Dateien zugeordnet (zum dauerhaften Speichern 'Auf GitHub speichern' klicken).`);
+      setStatus(`Fertig: ${dynamicMarkdownFiles.length} dynamische Markdowns wurden aktualisiert und neu geladen.`);
     } catch (err) {
       setStatus(err.message, true);
+    } finally {
+      hideWaitModal();
     }
   }
 
@@ -810,5 +886,4 @@
 
 </body>
 </html>
-
 
