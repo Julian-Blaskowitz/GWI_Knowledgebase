@@ -230,7 +230,7 @@
       kap.Kapitel = `${kIdx + 1}.`;
       if (!Array.isArray(kap.subtopics)) kap.subtopics = [];
       kap.subtopics.forEach((sub, sIdx) => {
-        sub.Unterkapitel = `${kIdx + 1}.${sIdx + 1}`;
+        sub.Unterkapitel = `${kIdx + 1}.${sIdx}`;
         if (!Array.isArray(sub.markdowns)) sub.markdowns = [];
       });
     });
@@ -247,12 +247,11 @@
     return used;
   }
 
- function renderPool() {
+  function renderPool() {
     const poolEl = document.getElementById("poolList");
     const filter = document.getElementById("searchInput").value.toLowerCase();
     const used = getUsedFilesSet();
 
-    // Nur noch nicht zugeordnete (wirklich verfügbare) Dateien anzeigen
     const availableFiles = allMarkdownFiles.filter(f => !used.has(f));
     const filtered = availableFiles.filter(f => f.toLowerCase().includes(filter));
 
@@ -281,7 +280,6 @@
       });
     }
 
-    // Kurze Info darunter: (Zugewiesen/Gesamt)
     const assignedCount = allMarkdownFiles.filter(f => used.has(f)).length;
     const summary = document.createElement("div");
     summary.style.cssText = "margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: center;";
@@ -407,10 +405,17 @@
   }
 
   function addKapitel() {
+    const nextKapNr = struktur.length + 1;
     struktur.push({
-      Kapitel: `${struktur.length + 1}.`,
+      Kapitel: `${nextKapNr}.`,
       title: "Neues Kapitel",
-      subtopics: []
+      subtopics: [
+        {
+          Unterkapitel: `${nextKapNr}.0`,
+          title: "Überblick",
+          markdowns: []
+        }
+      ]
     });
     renumberAll();
     renderAll();
