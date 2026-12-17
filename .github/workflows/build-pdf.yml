@@ -1,4 +1,4 @@
-name: Build Gesamt-PDF aus aktiv
+name: Baue PDFs aus Vorlesungsstruktur
 
 on:
   workflow_dispatch:
@@ -17,19 +17,46 @@ jobs:
       - name: Marp CLI installieren
         run: npm install -g @marp-team/marp-cli
 
-      - name: Markdown-Dateien aus aktiv/ kombinieren
+      - name: Markdowns aus Vorlesungsstruktur.json kombinieren & PDFs erstellen
         run: |
           python3 - << 'EOF'
+          import json
           import os
           import re
+          import subprocess
           import textwrap
 
-          md_files = []
-          for root, _, files in os.walk("aktiv"):
-              for f in files:
-                  if f.endswith(".md"):
-                      md_files.append(os.path.join(root, f))
-          md_files.sort()
+          JSON_DATEI = "Vorlesungsstruktur.json"
+          SUCH_ORDNER = ["inhalte", "dynamische_inhalte"]
+
+          def bereinige_dateiname(text: str) -> str:
+              text = (
+                  text.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
+                      .replace("Ä", "Ae").replace("Ö", "Oe").replace("Ü", "Ue")
+                      .replace("ß", "ss")
+              )
+              text = re.sub(r"[^a-zA-Z0-9_-]+", "_", text)
+              return text.strip("_")
+
+          def finde_datei(dateiname: str) -> str | None:
+              for ordner in SUCH_ORDNER:
+                  for root, _, files in os.walk(ordner):
+                      if dateiname in files:
+                          return os.path.join(root, dateiname)
+              return None
+
+          def lade_bereinigte_folie(pfad: str) -> str:
+              with open(pfad, "r", encoding="utf-8") as f:
+                  content = f.read().strip()
+
+              if content.startswith("---"):
+                  parts = content.split("---", 2)
+                  if len(parts) >= 3:
+                      content = parts[2].strip()
+
+              # Relative Bildpfade (../../assets/ oder ../assets/) auf Hauptverzeichnis anpassen
+              content = re.sub(r'\((\.\./)+assets/', '(assets/', content)
+              return content
 
           global_frontmatter = textwrap.dedent("""\
             ---
@@ -40,37 +67,74 @@ jobs:
             paginate: true
             ---""")
 
-          combined_slides = []
+          with open(JSON_DATEI, "r", encoding="utf-8") as f:
+              kapitel_liste = json.load(f)
 
-          for file_path in md_files:
-              with open(file_path, "r", encoding="utf-8") as file:
-                  content = file.read().strip()
+          gesamt_folien = []
+          erstellte_pdfs = []
 
-              if content.startswith("---"):
-                  parts = content.split("---", 2)
-                  if len(parts) >= 3:
-                      content = parts[2].strip()
+          for idx, kap in enumerate(kapitel_liste, start=1):
+              kap_titel = kap.get("title", f"Kapitel_{idx}").strip()
+              kap_folien = []
 
-              content = re.sub(r'\((\.\./)+assets/', '(assets/', content)
-              combined_slides.append(content)
+              for sub in kap.get("subtopics", []):
+                  for md_name in sub.get("markdowns", []):
+                      pfad = finde_datei(md_name)
+                      if not pfad:
+                          print(f"Warnung: '{md_name}' weder in inhalte/ noch in dynamische_inhalte/ gefunden.")
+                          continue
 
-          full_content = global_frontmatter + "\n\n" + "\n\n---\n\n".join(combined_slides)
+                      folie = lade_bereinigte_folie(pfad)
+                      if folie:
+                          kap_folien.append(folie)
+                          gesamt_folien.append(folie)
 
-          with open("combined_deck.md", "w", encoding="utf-8") as out:
-              out.write(full_content)
+              if kap_folien:
+                  temp_md = f"temp_kapitel_{idx:02d}.md"
+                  kap_pdf = f"Kapitel_{idx:02d}_{bereinige_dateiname(kap_titel)}.pdf"
+
+                  with open(temp_md, "w", encoding="utf-8") as out:
+                      out.write(global_frontmatter + "\n\n" + "\n\n---\n\n".join(kap_folien) + "\n")
+
+                  print(f"Generiere {kap_pdf} ({len(kap_folien)} Abschnitte)...")
+                  subprocess.run([
+                      "marp", temp_md,
+                      "--theme", "./assets/global_css.css",
+                      "--pdf", "--allow-local-files",
+                      "-o", kap_pdf
+                  ], check=True)
+
+                  os.remove(temp_md)
+                  erstellte_pdfs.append(kap_pdf)
+
+          if gesamt_folien:
+              temp_gesamt_md = "temp_gesamt.md"
+              gesamt_pdf = "GWI_Gesamt.pdf"
+
+              with open(temp_gesamt_md, "w", encoding="utf-8") as out:
+                  out.write(global_frontmatter + "\n\n" + "\n\n---\n\n".join(gesamt_folien) + "\n")
+
+              print(f"Generiere {gesamt_pdf} ({len(gesamt_folien)} Abschnitte)...")
+              subprocess.run([
+                  "marp", temp_gesamt_md,
+                  "--theme", "./assets/global_css.css",
+                  "--pdf", "--allow-local-files",
+                  "-o", gesamt_pdf
+              ], check=True)
+
+              os.remove(temp_gesamt_md)
+              erstellte_pdfs.append(gesamt_pdf)
+
+          print("Fertig erstellte PDFs:", ", ".join(erstellte_pdfs))
           EOF
 
-      - name: Gesamt-PDF mit Marp generieren
-        run: marp combined_deck.md --theme ./assets/global_css.css --pdf --allow-local-files -o GWI_Gesamt.pdf
-
-      - name: Temporäre Datei löschen & PDF committen
+      - name: Generierte PDFs committen und pushen
         run: |
-          rm combined_deck.md
-          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.email "41898282+github-actions[bot]@github.com"
           git config --local user.name "github-actions[bot]"
-          git add GWI_Gesamt.pdf
+          git add GWI_Gesamt.pdf Kapitel_*.pdf
           if ! git diff --staged --quiet; then
-            git commit -m "docs: Gesamt-PDF aus aktiv/ aktualisiert [skip ci]"
+            git commit -m "docs: Gesamt- und Kapitel-PDFs aus Vorlesungsstruktur.json aktualisiert [skip ci]"
             git push
           fi
 
