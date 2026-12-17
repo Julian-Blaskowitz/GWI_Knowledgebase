@@ -15,6 +15,9 @@
       --text: #1f2328;
       --muted: #656d76;
       --accent-bg: #eef5ff;
+      --dyn-bg: #f3e8ff;
+      --dyn-border: #d8b4fe;
+      --dyn-text: #6b21a8;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
@@ -47,21 +50,31 @@
     }
     @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
 
+    .sidebar { display: flex; flex-direction: column; gap: 16px; }
     .panel {
       background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px;
     }
     .panel h2 { margin: 0 0 12px 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
 
     /* Verfügbare Dateien links */
-    .pool-list { display: flex; flex-direction: column; gap: 6px; min-height: 120px; }
+    .pool-list { display: flex; flex-direction: column; gap: 6px; min-height: 60px; }
     .md-chip {
       background: var(--accent-bg); border: 1px solid #b6d4fe; color: #0550ae;
       padding: 7px 10px; border-radius: 6px; font-size: 13px; cursor: grab;
       display: flex; justify-content: space-between; align-items: center; gap: 6px;
       user-select: none; word-break: break-all;
     }
+    .md-chip.dynamic-chip {
+      background: var(--dyn-bg); border-color: var(--dyn-border); color: var(--dyn-text);
+    }
     .md-chip:active { cursor: grabbing; }
     .badge { font-size: 11px; background: #ddf4ff; padding: 2px 6px; border-radius: 10px; white-space: nowrap; }
+    .md-chip.dynamic-chip .badge { background: #e9d5ff; }
+
+    .pool-summary {
+      margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); text-align: center;
+    }
 
     /* Griff-Symbol für Drag & Drop */
     .drag-handle {
@@ -79,9 +92,7 @@
       margin-bottom: 16px; background: #fafbfc;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .kapitel-card.drag-over-card {
-      border-top: 3px solid var(--primary);
-    }
+    .kapitel-card.drag-over-card { border-top: 3px solid var(--primary); }
     .kapitel-header {
       display: flex; gap: 8px; align-items: center; margin-bottom: 12px; cursor: grab;
     }
@@ -98,9 +109,7 @@
       padding: 10px 12px; margin-bottom: 10px; margin-left: 16px;
       transition: border-color 0.15s;
     }
-    .subtopic-card.drag-over-card {
-      border-top: 3px solid var(--primary);
-    }
+    .subtopic-card.drag-over-card { border-top: 3px solid var(--primary); }
     .subtopic-header { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; cursor: grab; }
     .subtopic-header:active { cursor: grabbing; }
     .sub-pill {
@@ -123,7 +132,7 @@
       align-items: center; cursor: grab;
     }
     .assigned-item.dynamic-item {
-      background: #f0f6ff; border-color: #b6d4fe;
+      background: var(--dyn-bg); border-color: var(--dyn-border); color: var(--dyn-text);
     }
     .assigned-item.drag-over-item { border-top: 2px solid var(--primary); }
   </style>
@@ -148,14 +157,24 @@
 </div>
 
 <div class="container">
-  <!-- Linke Spalte: Alle Markdown-Dateien aus inhalte/ -->
-  <div class="panel">
-    <h2>
-      <span>Verfügbare Markdowns</span>
-      <span id="fileCount" style="font-size:12px;color:var(--muted);">0</span>
-    </h2>
-    <input type="text" id="searchInput" placeholder="Dateien filtern..." oninput="renderPool()" style="width:100%;margin-bottom:10px;" />
-    <div id="poolList" class="pool-list"></div>
+  <!-- Linke Spalte: Statische & Dynamische Markdown-Dateien -->
+  <div class="sidebar">
+    <div class="panel">
+      <h2>
+        <span>Statische Markdowns</span>
+        <span id="staticFileCount" style="font-size:12px;color:var(--muted);">0</span>
+      </h2>
+      <input type="text" id="searchInput" placeholder="Statische Dateien filtern..." oninput="renderPools()" style="width:100%;margin-bottom:10px;" />
+      <div id="staticPoolList" class="pool-list"></div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span>Dynamische Markdowns</span>
+        <span id="dynamicFileCount" style="font-size:12px;color:var(--muted);">0</span>
+      </h2>
+      <div id="dynamicPoolList" class="pool-list"></div>
+    </div>
   </div>
 
   <!-- Rechte Spalte: Kapitel & Unterkapitel -->
@@ -178,13 +197,9 @@
   const API_BASE = "https://" + "api.github." + "com/repos/" + OWNER + "/" + REPO;
 
   let struktur = [];
-  let allMarkdownFiles = [];
+  let staticMarkdownFiles = [];
+  let dynamicMarkdownFiles = [];
   let currentFileSha = null;
-  // dragData:
-  // { type: 'pool', fileName }
-  // { type: 'assigned', fileName, kapIdx, subIdx, itemIdx }
-  // { type: 'subtopic', kapIdx, subIdx }
-  // { type: 'kapitel', kapIdx }
   let dragData = null;
 
   window.addEventListener("DOMContentLoaded", () => {
@@ -218,7 +233,7 @@
   }
 
   async function loadFromGitHub() {
-    setStatus("Lade Vorlesungsstruktur.json und inhalte/ von GitHub...");
+    setStatus("Lade Vorlesungsstruktur.json, inhalte/ und dynamische_inhalte/ von GitHub...");
     try {
       const resStruktur = await fetch(`${API_BASE}/contents/${STRUKTUR_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
         headers: getHeaders()
@@ -243,14 +258,19 @@
       if (!resTree.ok) throw new Error(`Fehler beim Laden der Ordnerstruktur (Status ${resTree.status}).`);
       const treeData = await resTree.json();
 
-      allMarkdownFiles = treeData.tree
+      staticMarkdownFiles = treeData.tree
         .filter(item => item.type === "blob" && item.path.startsWith("inhalte/") && item.path.endsWith(".md"))
+        .map(item => item.path.split("/").pop())
+        .sort((a, b) => a.localeCompare(b));
+
+      dynamicMarkdownFiles = treeData.tree
+        .filter(item => item.type === "blob" && item.path.startsWith("dynamische_inhalte/") && item.path.endsWith(".md"))
         .map(item => item.path.split("/").pop())
         .sort((a, b) => a.localeCompare(b));
 
       renumberAll();
       renderAll();
-      setStatus(`Erfolgreich geladen: ${struktur.length} Kapitel und ${allMarkdownFiles.length} Markdown-Dateien gefunden.`);
+      setStatus(`Geladen: ${struktur.length} Kapitel, ${staticMarkdownFiles.length} statische und ${dynamicMarkdownFiles.length} dynamische Markdowns.`);
     } catch (err) {
       setStatus(err.message, true);
     }
@@ -268,7 +288,7 @@
   }
 
   function renderAll() {
-    renderPool();
+    renderPools();
     renderKapitel();
   }
 
@@ -278,44 +298,76 @@
     return used;
   }
 
-  function renderPool() {
-    const poolEl = document.getElementById("poolList");
-    const filter = document.getElementById("searchInput").value.toLowerCase();
+  function renderPools() {
     const used = getUsedFilesSet();
 
-    const availableFiles = allMarkdownFiles.filter(f => !used.has(f));
-    const filtered = availableFiles.filter(f => f.toLowerCase().includes(filter));
+    // 1. Statische Markdowns
+    const staticPoolEl = document.getElementById("staticPoolList");
+    const filter = document.getElementById("searchInput").value.toLowerCase();
+    const availableStatic = staticMarkdownFiles.filter(f => !used.has(f));
+    const filteredStatic = availableStatic.filter(f => f.toLowerCase().includes(filter));
 
-    document.getElementById("fileCount").textContent = `${availableFiles.length} verfügbar`;
+    document.getElementById("staticFileCount").textContent = `${availableStatic.length} verfügbar`;
+    staticPoolEl.innerHTML = "";
 
-    poolEl.innerHTML = "";
-
-    if (filtered.length === 0) {
+    if (filteredStatic.length === 0) {
       const emptyMsg = document.createElement("div");
       emptyMsg.className = "dropzone-empty";
-      emptyMsg.textContent = allMarkdownFiles.length === 0
-        ? "Keine Markdown-Dateien gefunden."
-        : "Alle Markdown-Dateien sind aktuell zugewiesen.";
-      poolEl.appendChild(emptyMsg);
+      emptyMsg.textContent = staticMarkdownFiles.length === 0
+        ? "Keine statischen Markdown-Dateien gefunden."
+        : "Alle statischen Markdown-Dateien sind aktuell zugewiesen.";
+      staticPoolEl.appendChild(emptyMsg);
     } else {
-      filtered.forEach(fileName => {
+      filteredStatic.forEach(fileName => {
         const div = document.createElement("div");
         div.className = "md-chip";
         div.draggable = true;
-        div.innerHTML = `<span>${fileName}</span><span class="badge">neu</span>`;
-
+        div.innerHTML = `<span>${fileName}</span><span class="badge">statisch</span>`;
         div.addEventListener("dragstart", () => {
           dragData = { type: "pool", fileName };
         });
-        poolEl.appendChild(div);
+        staticPoolEl.appendChild(div);
       });
     }
 
-    const assignedCount = allMarkdownFiles.filter(f => used.has(f)).length;
-    const summary = document.createElement("div");
-    summary.style.cssText = "margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: center;";
-    summary.textContent = `(${assignedCount}/${allMarkdownFiles.length}) Statische Markdowns sind aktuell zugewiesen`;
-    poolEl.appendChild(summary);
+    const assignedStaticCount = staticMarkdownFiles.filter(f => used.has(f)).length;
+    const staticSummary = document.createElement("div");
+    staticSummary.className = "pool-summary";
+    staticSummary.textContent = `(${assignedStaticCount}/${staticMarkdownFiles.length}) Statische Markdowns sind aktuell zugewiesen`;
+    staticPoolEl.appendChild(staticSummary);
+
+    // 2. Dynamische Markdowns (aus dynamische_inhalte/)
+    const dynPoolEl = document.getElementById("dynamicPoolList");
+    const availableDynamic = dynamicMarkdownFiles.filter(f => !used.has(f));
+
+    document.getElementById("dynamicFileCount").textContent = `${availableDynamic.length} verfügbar`;
+    dynPoolEl.innerHTML = "";
+
+    if (availableDynamic.length === 0) {
+      const emptyMsg = document.createElement("div");
+      emptyMsg.className = "dropzone-empty";
+      emptyMsg.textContent = dynamicMarkdownFiles.length === 0
+        ? "Noch keine dynamischen Markdowns im Ordner vorhanden."
+        : "Alle dynamischen Markdowns sind aktuell zugewiesen.";
+      dynPoolEl.appendChild(emptyMsg);
+    } else {
+      availableDynamic.forEach(fileName => {
+        const div = document.createElement("div");
+        div.className = "md-chip dynamic-chip";
+        div.draggable = true;
+        div.innerHTML = `<span>${fileName}</span><span class="badge">dynamisch</span>`;
+        div.addEventListener("dragstart", () => {
+          dragData = { type: "pool", fileName };
+        });
+        dynPoolEl.appendChild(div);
+      });
+    }
+
+    const assignedDynCount = dynamicMarkdownFiles.filter(f => used.has(f)).length;
+    const dynSummary = document.createElement("div");
+    dynSummary.className = "pool-summary";
+    dynSummary.textContent = `(${assignedDynCount}/${dynamicMarkdownFiles.length}) Dynamische Markdowns sind aktuell zugewiesen`;
+    dynPoolEl.appendChild(dynSummary);
   }
 
   function enableCardDragOnHeader(cardEl, headerEl, onDragStartFn) {
@@ -362,7 +414,6 @@
       `;
       kCard.appendChild(kHeader);
 
-      // Drag & Drop für Kapitel
       enableCardDragOnHeader(kCard, kHeader, () => {
         dragData = { type: "kapitel", kapIdx: kIdx };
       });
@@ -399,7 +450,6 @@
         }
       });
 
-      // Unterkapitel rendern
       kap.subtopics.forEach((sub, sIdx) => {
         const sCard = document.createElement("div");
         sCard.className = "subtopic-card";
@@ -415,7 +465,6 @@
         `;
         sCard.appendChild(sHeader);
 
-        // Drag & Drop für Unterkapitel
         enableCardDragOnHeader(sCard, sHeader, () => {
           dragData = { type: "subtopic", kapIdx: kIdx, subIdx: sIdx };
         });
@@ -442,7 +491,6 @@
           handleDropSubtopic(kIdx, sIdx);
         });
 
-        // Dropzone für Markdowns innerhalb des Unterkapitels
         const dz = document.createElement("div");
         dz.className = "dropzone";
 
@@ -465,7 +513,7 @@
           dz.innerHTML = `<div class="dropzone-empty">Markdown-Datei hierher ziehen</div>`;
         } else {
           sub.markdowns.forEach((mdName, mIdx) => {
-            const isDynamic = !allMarkdownFiles.includes(mdName);
+            const isDynamic = dynamicMarkdownFiles.includes(mdName);
             const item = document.createElement("div");
             item.className = "assigned-item" + (isDynamic ? " dynamic-item" : "");
             item.draggable = true;
@@ -667,7 +715,6 @@
 
     setStatus("Speichere aktuellen Stand als Vorlesungsstruktur_temp.json zwischen...");
     try {
-      // 1. Prüfen, ob Vorlesungsstruktur_temp.json bereits existiert (für SHA)
       let tempSha = null;
       const checkRes = await fetch(`${API_BASE}/contents/${TEMP_STRUKTUR_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
         headers: getHeaders()
@@ -677,7 +724,6 @@
         tempSha = checkData.sha;
       }
 
-      // 2. Aktuellen Stand in Vorlesungsstruktur_temp.json schreiben
       const jsonContent = getFormattedJSON();
       const base64Content = btoa(unescape(encodeURIComponent(jsonContent)));
       const putBody = {
@@ -696,7 +742,6 @@
         throw new Error(`Fehler beim Zwischenspeichern (Status ${putRes.status}).`);
       }
 
-      // 3. Workflow mit Input json_datei = Vorlesungsstruktur_temp.json starten
       setStatus("Starte Workflow 'Dynamische Markdowns generieren'...");
       const wfListRes = await fetch(`${API_BASE}/actions/workflows`, { headers: getHeaders() });
       const wfListData = await wfListRes.json();
@@ -717,7 +762,6 @@
         throw new Error(`Workflow konnte nicht gestartet werden (Status ${dispatchRes.status}).`);
       }
 
-      // 4. Warten, bis der Workflow fertig ist und Vorlesungsstruktur_temp.json wieder entfernt wurde
       setStatus("Workflow läuft (erstellt MD & PDF)... Bitte kurz warten.");
       for (let attempt = 0; attempt < 24; attempt++) {
         await new Promise(r => setTimeout(r, 5000));
@@ -727,25 +771,25 @@
         if (pollRes.status === 404) break;
       }
 
-      // 5. Neue Dateien aus dynamische_inhalte/ laden und automatisch zuordnen
       const resTree = await fetch(`${API_BASE}/git/trees/${BRANCH}?recursive=1&t=${Date.now()}`, {
         headers: getHeaders()
       });
       const treeData = await resTree.json();
-      const dynamicFiles = new Set(
-        treeData.tree
-          .filter(item => item.type === "blob" && item.path.startsWith("dynamische_inhalte/") && item.path.endsWith(".md"))
-          .map(item => item.path.split("/").pop())
-      );
+      dynamicMarkdownFiles = treeData.tree
+        .filter(item => item.type === "blob" && item.path.startsWith("dynamische_inhalte/") && item.path.endsWith(".md"))
+        .map(item => item.path.split("/").pop())
+        .sort((a, b) => a.localeCompare(b));
 
+      const dynamicFilesSet = new Set(dynamicMarkdownFiles);
       let addedCount = 0;
+
       struktur.forEach(kap => {
         kap.subtopics.forEach(sub => {
           const expectedFile = sub.Unterkapitel.endsWith(".0")
             ? `${sub.Unterkapitel}_Kapitel_Inhalt.md`
             : `${sub.Unterkapitel}_Unterkapitel_Inhalt.md`;
 
-          if (dynamicFiles.has(expectedFile) && !sub.markdowns.includes(expectedFile)) {
+          if (dynamicFilesSet.has(expectedFile) && !sub.markdowns.includes(expectedFile)) {
             sub.markdowns.unshift(expectedFile);
             addedCount++;
           }
@@ -753,7 +797,7 @@
       });
 
       renderAll();
-      setStatus(`Fertig: Dynamische Markdowns generiert und ${addedCount} Dateien zugeordnet (zum dauerhaften Speichern 'Auf GitHub speichern' klicken).`);
+      setStatus(`Fertig: Dynamische Markdowns aktualisiert und ${addedCount} Dateien zugeordnet (zum dauerhaften Speichern 'Auf GitHub speichern' klicken).`);
     } catch (err) {
       setStatus(err.message, true);
     }
