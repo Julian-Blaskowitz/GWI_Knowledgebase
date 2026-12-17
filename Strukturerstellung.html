@@ -201,6 +201,7 @@
     <button onclick="saveToken()">Token merken</button>
     <button onclick="loadFromGitHub()">Neu laden</button>
     <button id="updateDynBtn" onclick="updateDynamicMarkdowns()">Dynamische Markdowns aktualisieren</button>
+    <button onclick="assignDynamicMarkdowns()">Dynamische Markdowns zuordnen</button>
     <button onclick="downloadJSON()">JSON herunterladen</button>
     <button class="primary" onclick="saveToGitHub()">Auf GitHub speichern</button>
   </div>
@@ -730,6 +731,54 @@
     renderAll();
   }
 
+  function assignDynamicMarkdowns() {
+    renumberAll();
+    const dynSet = new Set(dynamicMarkdownFiles);
+    const usedSet = getUsedFilesSet();
+    let addedCount = 0;
+
+    struktur.forEach(kap => {
+      kap.subtopics.forEach(sub => {
+        if (sub.Unterkapitel === "1.0") {
+          const gesamtFile = "00_Gesamtuebersicht_Inhalt.md";
+          const kap1File = "1.0_Kapitel_Inhalt.md";
+
+          if (dynSet.has(gesamtFile) && !usedSet.has(gesamtFile)) {
+            sub.markdowns.push(gesamtFile);
+            usedSet.add(gesamtFile);
+            addedCount++;
+          }
+          if (dynSet.has(kap1File) && !usedSet.has(kap1File)) {
+            sub.markdowns.push(kap1File);
+            usedSet.add(kap1File);
+            addedCount++;
+          }
+        } else if (sub.Unterkapitel.endsWith(".0")) {
+          const kapFile = `${sub.Unterkapitel}_Kapitel_Inhalt.md`;
+          if (dynSet.has(kapFile) && !usedSet.has(kapFile)) {
+            sub.markdowns.push(kapFile);
+            usedSet.add(kapFile);
+            addedCount++;
+          }
+        } else {
+          const subFile = `${sub.Unterkapitel}_Unterkapitel_Inhalt.md`;
+          if (dynSet.has(subFile) && !usedSet.has(subFile)) {
+            sub.markdowns.unshift(subFile);
+            usedSet.add(subFile);
+            addedCount++;
+          }
+        }
+      });
+    });
+
+    renderAll();
+    if (addedCount > 0) {
+      setStatus(`${addedCount} dynamische Markdowns nach den Regeln zugeordnet (bitte zum Sichern auf 'Auf GitHub speichern' klicken).`);
+    } else {
+      setStatus("Alle verfügbaren dynamischen Markdowns sind bereits zugeordnet.");
+    }
+  }
+
   function getFormattedJSON() {
     renumberAll();
     return JSON.stringify(struktur, null, 2) + "\n";
@@ -886,4 +935,5 @@
 
 </body>
 </html>
+
 
