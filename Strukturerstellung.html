@@ -122,6 +122,9 @@
       padding: 6px 10px; font-size: 13px; display: flex; justify-content: space-between;
       align-items: center; cursor: grab;
     }
+    .assigned-item.dynamic-item {
+      background: #f0f6ff; border-color: #b6d4fe;
+    }
     .assigned-item.drag-over-item { border-top: 2px solid var(--primary); }
   </style>
 </head>
@@ -170,6 +173,8 @@
   const REPO = "GWI_Knowledgebase";
   const BRANCH = "main";
   const STRUKTUR_PATH = "Vorlesungsstruktur.json";
+  const TEMP_STRUKTUR_PATH = "Vorlesungsstruktur_temp.json";
+  const WORKFLOW_NAME = "Dynamische Markdowns generieren";
   const API_BASE = "https://" + "api.github." + "com/repos/" + OWNER + "/" + REPO;
 
   let struktur = [];
@@ -460,8 +465,9 @@
           dz.innerHTML = `<div class="dropzone-empty">Markdown-Datei hierher ziehen</div>`;
         } else {
           sub.markdowns.forEach((mdName, mIdx) => {
+            const isDynamic = !allMarkdownFiles.includes(mdName);
             const item = document.createElement("div");
-            item.className = "assigned-item";
+            item.className = "assigned-item" + (isDynamic ? " dynamic-item" : "");
             item.draggable = true;
             item.innerHTML = `
               <span>${mdName}</span>
@@ -652,6 +658,107 @@
     }
   }
 
+  async function assignAndGenerateDynamicMarkdowns() {
+    const token = document.getElementById("tokenInput").value.trim();
+    if (!token) {
+      setStatus("Bitte zuerst oben ein GitHub Token eingeben.", true);
+      return;
+    }
+
+    setStatus("Speichere aktuellen Stand als Vorlesungsstruktur_temp.json zwischen...");
+    try {
+      // 1. Prüfen, ob Vorlesungsstruktur_temp.json bereits existiert (für SHA)
+      let tempSha = null;
+      const checkRes = await fetch(`${API_BASE}/contents/${TEMP_STRUKTUR_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
+        headers: getHeaders()
+      });
+      if (checkRes.ok) {
+        const checkData = await checkRes.json();
+        tempSha = checkData.sha;
+      }
+
+      // 2. Aktuellen Stand in Vorlesungsstruktur_temp.json schreiben
+      const jsonContent = getFormattedJSON();
+      const base64Content = btoa(unescape(encodeURIComponent(jsonContent)));
+      const putBody = {
+        message: "chore: Temporäre Struktur für dynamische Markdowns [skip ci]",
+        content: base64Content,
+        branch: BRANCH
+      };
+      if (tempSha) putBody.sha = tempSha;
+
+      const putRes = await fetch(`${API_BASE}/contents/${TEMP_STRUKTUR_PATH}`, {
+        method: "PUT",
+        headers: { ...getHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify(putBody)
+      });
+      if (!putRes.ok) {
+        throw new Error(`Fehler beim Zwischenspeichern (Status ${putRes.status}).`);
+      }
+
+      // 3. Workflow mit Input json_datei = Vorlesungsstruktur_temp.json starten
+      setStatus("Starte Workflow 'Dynamische Markdowns generieren'...");
+      const wfListRes = await fetch(`${API_BASE}/actions/workflows`, { headers: getHeaders() });
+      const wfListData = await wfListRes.json();
+      const targetWf = (wfListData.workflows || []).find(w => w.name === WORKFLOW_NAME);
+      if (!targetWf) {
+        throw new Error(`Workflow "${WORKFLOW_NAME}" wurde nicht gefunden.`);
+      }
+
+      const dispatchRes = await fetch(`${API_BASE}/actions/workflows/${targetWf.id}/dispatches`, {
+        method: "POST",
+        headers: { ...getHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ref: BRANCH,
+          inputs: { json_datei: TEMP_STRUKTUR_PATH }
+        })
+      });
+      if (!dispatchRes.ok) {
+        throw new Error(`Workflow konnte nicht gestartet werden (Status ${dispatchRes.status}).`);
+      }
+
+      // 4. Warten, bis der Workflow fertig ist und Vorlesungsstruktur_temp.json wieder entfernt wurde
+      setStatus("Workflow läuft (erstellt MD & PDF)... Bitte kurz warten.");
+      for (let attempt = 0; attempt < 24; attempt++) {
+        await new Promise(r => setTimeout(r, 5000));
+        const pollRes = await fetch(`${API_BASE}/contents/${TEMP_STRUKTUR_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
+          headers: getHeaders()
+        });
+        if (pollRes.status === 404) break;
+      }
+
+      // 5. Neue Dateien aus dynamische_inhalte/ laden und automatisch zuordnen
+      const resTree = await fetch(`${API_BASE}/git/trees/${BRANCH}?recursive=1&t=${Date.now()}`, {
+        headers: getHeaders()
+      });
+      const treeData = await resTree.json();
+      const dynamicFiles = new Set(
+        treeData.tree
+          .filter(item => item.type === "blob" && item.path.startsWith("dynamische_inhalte/") && item.path.endsWith(".md"))
+          .map(item => item.path.split("/").pop())
+      );
+
+      let addedCount = 0;
+      struktur.forEach(kap => {
+        kap.subtopics.forEach(sub => {
+          const expectedFile = sub.Unterkapitel.endsWith(".0")
+            ? `${sub.Unterkapitel}_Kapitel_Inhalt.md`
+            : `${sub.Unterkapitel}_Unterkapitel_Inhalt.md`;
+
+          if (dynamicFiles.has(expectedFile) && !sub.markdowns.includes(expectedFile)) {
+            sub.markdowns.unshift(expectedFile);
+            addedCount++;
+          }
+        });
+      });
+
+      renderAll();
+      setStatus(`Fertig: Dynamische Markdowns generiert und ${addedCount} Dateien zugeordnet (zum dauerhaften Speichern 'Auf GitHub speichern' klicken).`);
+    } catch (err) {
+      setStatus(err.message, true);
+    }
+  }
+
   function escapeHtml(str) {
     return (str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
@@ -659,4 +766,5 @@
 
 </body>
 </html>
+
 
