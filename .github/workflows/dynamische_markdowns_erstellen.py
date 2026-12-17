@@ -1,7 +1,7 @@
 import json
 import os
 
-JSON_DATEI = "struktur.json"
+JSON_DATEI = "Struktur.json"
 DYNAMISCH_ORDNER = "dynamische_inhalte"
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 
