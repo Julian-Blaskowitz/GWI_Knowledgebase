@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GWI Knowledgebase – Struktur-Editor</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #d0d7de;
+      --primary: #0969da;
+      --primary-hover: #0550ae;
+      --danger: #cf222e;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent-bg: #eef5ff;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: #1f2328; color: #fff; padding: 14px 24px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    header h1 { font-size: 18px; margin: 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="password"], input[type="text"] {
+      padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+    }
+    button {
+      padding: 7px 13px; border: 1px solid var(--border); border-radius: 6px;
+      background: #fff; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #f3f4f6; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-hover); }
+    button.danger { color: var(--danger); border-color: transparent; background: transparent; padding: 4px 8px; }
+    button.danger:hover { background: #ffebe9; }
+
+    .status-bar {
+      padding: 8px 24px; background: #fff; border-bottom: 1px solid var(--border);
+      font-size: 13px; color: var(--muted); display: flex; justify-content: space-between;
+    }
+    .container {
+      display: grid; grid-template-columns: 320px 1fr; gap: 20px;
+      padding: 20px 24px; max-width: 1400px; margin: 0 auto; align-items: start;
+    }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px;
+    }
+    .panel h2 { margin: 0 0 12px 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Verfügbare Dateien links */
+    .pool-list { display: flex; flex-direction: column; gap: 6px; min-height: 120px; }
+    .md-chip {
+      background: var(--accent-bg); border: 1px solid #b6d4fe; color: #0550ae;
+      padding: 7px 10px; border-radius: 6px; font-size: 13px; cursor: grab;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      user-select: none; word-break: break-all;
+    }
+    .md-chip.used { background: #f6f8fa; border-color: var(--border); color: var(--muted); }
+    .md-chip:active { cursor: grabbing; }
+    .badge { font-size: 11px; background: #ddf4ff; padding: 2px 6px; border-radius: 10px; white-space: nowrap; }
+    .md-chip.used .badge { background: #eaeef2; }
+
+    /* Kapitel & Unterkapitel rechts */
+    .kapitel-card {
+      border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+      margin-bottom: 16px; background: #fafbfc;
+    }
+    .kapitel-header {
+      display: flex; gap: 8px; align-items: center; margin-bottom: 12px;
+    }
+    .num-pill {
+      background: #1f2328; color: #fff; font-weight: 700; font-size: 13px;
+      padding: 5px 10px; border-radius: 6px; min-width: 42px; text-align: center;
+    }
+    .title-input { flex: 1; font-weight: 600; font-size: 14px; }
+
+    .subtopic-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px 12px; margin-bottom: 10px; margin-left: 16px;
+    }
+    .subtopic-header { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .sub-pill {
+      background: #eaeef2; color: var(--text); font-weight: 700; font-size: 12px;
+      padding: 4px 8px; border-radius: 5px; min-width: 42px; text-align: center;
+    }
+
+    .dropzone {
+      min-height: 44px; border: 2px dashed #d0d7de; border-radius: 6px;
+      padding: 6px; display: flex; flex-direction: column; gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .dropzone.drag-over { background: #ddf4ff; border-color: var(--primary); }
+    .dropzone-empty { color: var(--muted); font-size: 12px; text-align: center; padding: 8px; pointer-events: none; }
+
+    .assigned-item {
+      background: #f6f8fa; border: 1px solid var(--border); border-radius: 5px;
+      padding: 6px 10px; font-size: 13px; display: flex; justify-content: space-between;
+      align-items: center; cursor: grab;
+    }
+    .assigned-item.drag-over-item { border-top: 2px solid var(--primary); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>GWI Knowledgebase – Struktur.json Editor</h1>
+  <div class="toolbar">
+    <input type="password" id="tokenInput" placeholder="GitHub Token (für Speichern / privates Repo)" size="34" />
+    <button onclick="saveToken()">Token merken</button>
+    <button onclick="loadFromGitHub()">Neu laden</button>
+    <button onclick="downloadJSON()">JSON herunterladen</button>
+    <button class="primary" onclick="saveToGitHub()">Auf GitHub speichern</button>
+  </div>
+</header>
+
+<div class="status-bar">
+  <span id="statusText">Bereit. Lade Daten aus Julian-Blaskowitz/GWI_Knowledgebase...</span>
+  <span>Tipp: Dateien von links in ein Unterkapitel ziehen oder innerhalb eines Unterkapitels umsortieren.</span>
+</div>
+
+<div class="container">
+  <!-- Linke Spalte: Alle Markdown-Dateien aus inhalte/ -->
+  <div class="panel">
+    <h2>
+      <span>Verfügbare Markdowns</span>
+      <span id="fileCount" style="font-size:12px;color:var(--muted);">0</span>
+    </h2>
+    <input type="text" id="searchInput" placeholder="Dateien filtern..." oninput="renderPool()" style="width:100%;margin-bottom:10px;" />
+    <div id="poolList" class="pool-list"></div>
+  </div>
+
+  <!-- Rechte Spalte: Kapitel & Unterkapitel -->
+  <div class="panel">
+    <h2>
+      <span>Kapitelstruktur (Struktur.json)</span>
+      <button class="primary" onclick="addKapitel()">+ Kapitel hinzufügen</button>
+    </h2>
+    <div id="kapitelContainer"></div>
+  </div>
+</div>
+
+<script>
+  const OWNER = "Julian-Blaskowitz";
+  const REPO = "GWI_Knowledgebase";
+  const BRANCH = "main";
+  const STRUKTUR_PATH = "Struktur.json";
+
+  let struktur = [];
+  let allMarkdownFiles = [];
+  let currentFileSha = null;
+  let dragData = null;
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const savedToken = localStorage.getItem("gh_pat_gwi");
+    if (savedToken) document.getElementById("tokenInput").value = savedToken;
+    loadFromGitHub();
+  });
+
+  function setStatus(msg, isError = false) {
+    const el = document.getElementById("statusText");
+    el.textContent = msg;
+    el.style.color = isError ? "#cf222e" : "#656d76";
+  }
+
+  function saveToken() {
+    const val = document.getElementById("tokenInput").value.trim();
+    if (val) {
+      localStorage.setItem("gh_pat_gwi", val);
+      setStatus("Token lokal im Browser gespeichert.");
+    } else {
+      localStorage.removeItem("gh_pat_gwi");
+      setStatus("Token aus dem Browser entfernt.");
+    }
+  }
+
+  function getHeaders() {
+    const token = document.getElementById("tokenInput").value.trim();
+    const headers = { "Accept": "application/vnd.github+json" };
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    return headers;
+  }
+
+  async function loadFromGitHub() {
+    setStatus("Lade Struktur.json und inhalte/ von GitHub...");
+    try {
+      const resStruktur = await fetch(`https://github.com{OWNER}/${REPO}/contents/${STRUKTUR_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
+        headers: getHeaders()
+      });
+
+      if (resStruktur.ok) {
+        const data = await resStruktur.json();
+        currentFileSha = data.sha;
+        const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
+        struktur = JSON.parse(decoded);
+      } else if (resStruktur.status === 404) {
+        struktur = [];
+        currentFileSha = null;
+      } else {
+        throw new Error(`Fehler beim Laden von Struktur.json (Status ${resStruktur.status}). Falls das Repo privat ist, bitte oben ein Token eintragen.`);
+      }
+
+      const resTree = await fetch(`https://github.com{OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1&t=${Date.now()}`, {
+        headers: getHeaders()
+      });
+
+      if (!resTree.ok) throw new Error(`Fehler beim Laden der Ordnerstruktur (Status ${resTree.status}).`);
+      const treeData = await resTree.json();
+
+      allMarkdownFiles = treeData.tree
+        .filter(item => item.type === "blob" && item.path.startsWith("inhalte/") && item.path.endsWith(".md"))
+        .map(item => item.path.split("/").pop())
+        .sort((a, b) => a.localeCompare(b));
+
+      renumberAll();
+      renderAll();
+      setStatus(`Erfolgreich geladen: ${struktur.length} Kapitel und ${allMarkdownFiles.length} Markdown-Dateien gefunden.`);
+    } catch (err) {
+      setStatus(err.message, true);
+    }
+  }
+
+  function renumberAll() {
+    struktur.forEach((kap, kIdx) => {
+      kap.Kapitel = `${kIdx + 1}.`;
+      if (!Array.isArray(kap.subtopics)) kap.subtopics = [];
+      kap.subtopics.forEach((sub, sIdx) => {
+        sub.Unterkapitel = `${kIdx + 1}.${sIdx + 1}`;
+        if (!Array.isArray(sub.markdowns)) sub.markdowns = [];
+      });
+    });
+  }
+
+  function renderAll() {
+    renderPool();
+    renderKapitel();
+  }
+
+  function getUsedFilesSet() {
+    const used = new Set();
+    struktur.forEach(k => k.subtopics.forEach(s => s.markdowns.forEach(m => used.add(m))));
+    return used;
+  }
+
+  function renderPool() {
+    const poolEl = document.getElementById("poolList");
+    const filter = document.getElementById("searchInput").value.toLowerCase();
+    const used = getUsedFilesSet();
+
+    const filtered = allMarkdownFiles.filter(f => f.toLowerCase().includes(filter));
+    document.getElementById("fileCount").textContent = `${filtered.length} Dateien`;
+
+    poolEl.innerHTML = "";
+    filtered.forEach(fileName => {
+      const isUsed = used.has(fileName);
+      const div = document.createElement("div");
+      div.className = "md-chip" + (isUsed ? " used" : "");
+      div.draggable = true;
+      div.innerHTML = `<span>${fileName}</span><span class="badge">${isUsed ? "zugeordnet" : "neu"}</span>`;
+
+      div.addEventListener("dragstart", () => {
+        dragData = { type: "pool", fileName };
+      });
+      poolEl.appendChild(div);
+    });
+  }
+
+  function renderKapitel() {
+    const container = document.getElementById("kapitelContainer");
+    container.innerHTML = "";
+
+    struktur.forEach((kap, kIdx) => {
+      const kCard = document.createElement("div");
+      kCard.className = "kapitel-card";
+
+      const kHeader = document.createElement("div");
+      kHeader.className = "kapitel-header";
+      kHeader.innerHTML = `
+        <span class="num-pill">${kap.Kapitel}</span>
+        <input type="text" class="title-input" value="${escapeHtml(kap.title)}" placeholder="Kapiteltitel..."
+               oninput="struktur[${kIdx}].title = this.value" />
+        <button onclick="moveKapitel(${kIdx}, -1)" title="Nach oben">Hoch</button>
+        <button onclick="moveKapitel(${kIdx}, 1)" title="Nach unten">Runter</button>
+        <button onclick="addSubtopic(${kIdx})">+ Unterkapitel</button>
+        <button class="danger" onclick="deleteKapitel(${kIdx})" title="Kapitel löschen">Löschen</button>
+      `;
+      kCard.appendChild(kHeader);
+
+      kap.subtopics.forEach((sub, sIdx) => {
+        const sCard = document.createElement("div");
+        sCard.className = "subtopic-card";
+
+        const sHeader = document.createElement("div");
+        sHeader.className = "subtopic-header";
+        sHeader.innerHTML = `
+          <span class="sub-pill">${sub.Unterkapitel}</span>
+          <input type="text" class="title-input" value="${escapeHtml(sub.title)}" placeholder="Unterkapitel-Titel..."
+                 oninput="struktur[${kIdx}].subtopics[${sIdx}].title = this.value" />
+          <button onclick="moveSubtopic(${kIdx}, ${sIdx}, -1)" title="Nach oben">Hoch</button>
+          <button onclick="moveSubtopic(${kIdx}, ${sIdx}, 1)" title="Nach unten">Runter</button>
+          <button class="danger" onclick="deleteSubtopic(${kIdx}, ${sIdx})" title="Unterkapitel löschen">Löschen</button>
+        `;
+        sCard.appendChild(sHeader);
+
+        const dz = document.createElement("div");
+        dz.className = "dropzone";
+
+        dz.addEventListener("dragover", e => {
+          e.preventDefault();
+          dz.classList.add("drag-over");
+        });
+        dz.addEventListener("dragleave", () => dz.classList.remove("drag-over"));
+        dz.addEventListener("drop", e => {
+          e.preventDefault();
+          dz.classList.remove("drag-over");
+          handleDropOnSubtopic(kIdx, sIdx, sub.markdowns.length);
+        });
+
+        if (sub.markdowns.length === 0) {
+          dz.innerHTML = `<div class="dropzone-empty">Markdown-Datei hierher ziehen</div>`;
+        } else {
+          sub.markdowns.forEach((mdName, mIdx) => {
+            const item = document.createElement("div");
+            item.className = "assigned-item";
+            item.draggable = true;
+            item.innerHTML = `
+              <span>${mdName}</span>
+              <button class="danger" onclick="removeMarkdown(${kIdx}, ${sIdx}, ${mIdx})" title="Entfernen">Entfernen</button>
+            `;
+
+            item.addEventListener("dragstart", e => {
+              e.stopPropagation();
+              dragData = { type: "assigned", fileName: mdName, kapIdx: kIdx, subIdx: sIdx, itemIdx: mIdx };
+            });
+
+            item.addEventListener("dragover", e => {
+              e.preventDefault();
+              item.classList.add("drag-over-item");
+            });
+            item.addEventListener("dragleave", () => item.classList.remove("drag-over-item"));
+            item.addEventListener("drop", e => {
+              e.preventDefault();
+              e.stopPropagation();
+              item.classList.remove("drag-over-item");
+              handleDropOnSubtopic(kIdx, sIdx, mIdx);
+            });
+
+            dz.appendChild(item);
+          });
+        }
+
+        sCard.appendChild(dz);
+        kCard.appendChild(sCard);
+      });
+
+      container.appendChild(kCard);
+    });
+  }
+
+  function handleDropOnSubtopic(targetKapIdx, targetSubIdx, targetIndex) {
+    if (!dragData) return;
+    const targetList = struktur[targetKapIdx].subtopics[targetSubIdx].markdowns;
+
+    if (dragData.type === "pool") {
+      if (!targetList.includes(dragData.fileName)) {
+        targetList.splice(targetIndex, 0, dragData.fileName);
+      }
+    } else if (dragData.type === "assigned") {
+      const sourceList = struktur[dragData.kapIdx].subtopics[dragData.subIdx].markdowns;
+      const [moved] = sourceList.splice(dragData.itemIdx, 1);
+
+      let insertAt = targetIndex;
+      if (sourceList === targetList && dragData.itemIdx < targetIndex) {
+        insertAt = Math.max(0, targetIndex - 1);
+      }
+      if (!targetList.includes(moved)) {
+        targetList.splice(insertAt, 0, moved);
+      }
+    }
+
+    dragData = null;
+    renderAll();
+  }
+
+  function addKapitel() {
+    struktur.push({
+      Kapitel: `${struktur.length + 1}.`,
+      title: "Neues Kapitel",
+      subtopics: []
+    });
+    renumberAll();
+    renderAll();
+  }
+
+  function deleteKapitel(kIdx) {
+    if (!confirm("Dieses Kapitel wirklich löschen?")) return;
+    struktur.splice(kIdx, 1);
+    renumberAll();
+    renderAll();
+  }
+
+  function moveKapitel(kIdx, dir) {
+    const newIdx = kIdx + dir;
+    if (newIdx < 0 || newIdx >= struktur.length) return;
+    const [item] = struktur.splice(kIdx, 1);
+    struktur.splice(newIdx, 0, item);
+    renumberAll();
+    renderAll();
+  }
+
+  function addSubtopic(kIdx) {
+    struktur[kIdx].subtopics.push({
+      Unterkapitel: "",
+      title: "Neues Unterkapitel",
+      markdowns: []
+    });
+    renumberAll();
+    renderAll();
+  }
+
+  function deleteSubtopic(kIdx, sIdx) {
+    struktur[kIdx].subtopics.splice(sIdx, 1);
+    renumberAll();
+    renderAll();
+  }
+
+  function moveSubtopic(kIdx, sIdx, dir) {
+    const list = struktur[kIdx].subtopics;
+    const newIdx = sIdx + dir;
+    if (newIdx < 0 || newIdx >= list.length) return;
+    const [item] = list.splice(sIdx, 1);
+    list.splice(newIdx, 0, item);
+    renumberAll();
+    renderAll();
+  }
+
+  function removeMarkdown(kIdx, sIdx, mIdx) {
+    struktur[kIdx].subtopics[sIdx].markdowns.splice(mIdx, 1);
+    renderAll();
+  }
+
+  function getFormattedJSON() {
+    renumberAll();
+    return JSON.stringify(struktur, null, 2) + "\n";
+  }
+
+  function downloadJSON() {
+    const blob = new Blob([getFormattedJSON()], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Struktur.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function saveToGitHub() {
+    const token = document.getElementById("tokenInput").value.trim();
+    if (!token) {
+      setStatus("Bitte zuerst oben ein GitHub Personal Access Token eingeben, um direkt zu speichern.", true);
+      return;
+    }
+
+    setStatus("Speichere Struktur.json auf GitHub...");
+    try {
+      const jsonContent = getFormattedJSON();
+      const base64Content = btoa(unescape(encodeURIComponent(jsonContent)));
+
+      const body = {
+        message: "chore: Struktur.json über Web-Editor aktualisiert",
+        content: base64Content,
+        branch: BRANCH
+      };
+      if (currentFileSha) body.sha = currentFileSha;
+
+      const res = await fetch(`https://github.com{OWNER}/${REPO}/contents/${STRUKTUR_PATH}`, {
+        method: "PUT",
+        headers: {
+          ...getHeaders(),
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(`Fehler beim Speichern (${res.status}): ${errData.message}`);
+      }
+
+      const result = await res.json();
+      currentFileSha = result.content.sha;
+      setStatus("Struktur.json erfolgreich auf GitHub gespeichert.");
+    } catch (err) {
+      setStatus(err.message, true);
+    }
+  }
+
+  function escapeHtml(str) {
+    return (str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+</script>
+
+</body>
+</html>
