@@ -247,27 +247,46 @@
     return used;
   }
 
-  function renderPool() {
+ function renderPool() {
     const poolEl = document.getElementById("poolList");
     const filter = document.getElementById("searchInput").value.toLowerCase();
     const used = getUsedFilesSet();
 
-    const filtered = allMarkdownFiles.filter(f => f.toLowerCase().includes(filter));
-    document.getElementById("fileCount").textContent = `${filtered.length} Dateien`;
+    // Nur noch nicht zugeordnete (wirklich verfügbare) Dateien anzeigen
+    const availableFiles = allMarkdownFiles.filter(f => !used.has(f));
+    const filtered = availableFiles.filter(f => f.toLowerCase().includes(filter));
+
+    document.getElementById("fileCount").textContent = `${availableFiles.length} verfügbar`;
 
     poolEl.innerHTML = "";
-    filtered.forEach(fileName => {
-      const isUsed = used.has(fileName);
-      const div = document.createElement("div");
-      div.className = "md-chip" + (isUsed ? " used" : "");
-      div.draggable = true;
-      div.innerHTML = `<span>${fileName}</span><span class="badge">${isUsed ? "zugeordnet" : "neu"}</span>`;
 
-      div.addEventListener("dragstart", () => {
-        dragData = { type: "pool", fileName };
+    if (filtered.length === 0) {
+      const emptyMsg = document.createElement("div");
+      emptyMsg.className = "dropzone-empty";
+      emptyMsg.textContent = allMarkdownFiles.length === 0
+        ? "Keine Markdown-Dateien gefunden."
+        : "Alle Markdown-Dateien sind aktuell zugewiesen.";
+      poolEl.appendChild(emptyMsg);
+    } else {
+      filtered.forEach(fileName => {
+        const div = document.createElement("div");
+        div.className = "md-chip";
+        div.draggable = true;
+        div.innerHTML = `<span>${fileName}</span><span class="badge">neu</span>`;
+
+        div.addEventListener("dragstart", () => {
+          dragData = { type: "pool", fileName };
+        });
+        poolEl.appendChild(div);
       });
-      poolEl.appendChild(div);
-    });
+    }
+
+    // Kurze Info darunter: (Zugewiesen/Gesamt)
+    const assignedCount = allMarkdownFiles.filter(f => used.has(f)).length;
+    const summary = document.createElement("div");
+    summary.style.cssText = "margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: center;";
+    summary.textContent = `(${assignedCount}/${allMarkdownFiles.length}) Statische Markdowns sind aktuell zugewiesen`;
+    poolEl.appendChild(summary);
   }
 
   function renderKapitel() {
