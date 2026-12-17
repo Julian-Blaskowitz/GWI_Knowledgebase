@@ -62,12 +62,12 @@ def schreibe_falls_neu_oder_geaendert(pfad: str, neuer_inhalt: str) -> bool:
 def main():
     os.makedirs(DYNAMISCH_ORDNER, exist_ok=True)
 
-    # 1. struktur.json EINLESEN
+    # 1. Vorlesungsstruktur.json EINLESEN
     with open(JSON_DATEI, "r", encoding="utf-8") as f:
         kapitel_liste = json.load(f)
 
     if not kapitel_liste:
-        print("struktur.json ist leer.")
+        print("Vorlesungsstruktur.json ist leer.")
         return
 
     anzahl_bloecke = (len(kapitel_liste) + 2) // 3
@@ -85,6 +85,10 @@ def main():
 
         # Unterkapitel-Folien prüfen & nur bei Neuheit/Änderung schreiben
         for sub in kap["subtopics"]:
+            # Für .0-Unterkapitel keine eigene Unterkapitel-Folie erstellen
+            if sub["Unterkapitel"].endswith(".0"):
+                continue
+
             sub_basisname = f"{sub['Unterkapitel']}_Unterkapitel_Inhalt"
             gueltige_basisnamen.add(sub_basisname)
 
@@ -135,6 +139,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
