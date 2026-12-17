@@ -60,33 +60,53 @@
       display: flex; justify-content: space-between; align-items: center; gap: 6px;
       user-select: none; word-break: break-all;
     }
-    .md-chip.used { background: #f6f8fa; border-color: var(--border); color: var(--muted); }
     .md-chip:active { cursor: grabbing; }
     .badge { font-size: 11px; background: #ddf4ff; padding: 2px 6px; border-radius: 10px; white-space: nowrap; }
-    .md-chip.used .badge { background: #eaeef2; }
+
+    /* Griff-Symbol für Drag & Drop */
+    .drag-handle {
+      width: 10px;
+      height: 16px;
+      flex-shrink: 0;
+      cursor: grab;
+      background-image: radial-gradient(#8c959f 1.5px, transparent 1.5px);
+      background-size: 5px 5px;
+    }
 
     /* Kapitel & Unterkapitel rechts */
     .kapitel-card {
       border: 1px solid var(--border); border-radius: 8px; padding: 14px;
       margin-bottom: 16px; background: #fafbfc;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .kapitel-card.drag-over-card {
+      border-top: 3px solid var(--primary);
     }
     .kapitel-header {
-      display: flex; gap: 8px; align-items: center; margin-bottom: 12px;
+      display: flex; gap: 8px; align-items: center; margin-bottom: 12px; cursor: grab;
     }
+    .kapitel-header:active { cursor: grabbing; }
     .num-pill {
       background: #1f2328; color: #fff; font-weight: 700; font-size: 13px;
       padding: 5px 10px; border-radius: 6px; min-width: 42px; text-align: center;
+      user-select: none;
     }
-    .title-input { flex: 1; font-weight: 600; font-size: 14px; }
+    .title-input { flex: 1; font-weight: 600; font-size: 14px; cursor: text; }
 
     .subtopic-card {
       background: #fff; border: 1px solid var(--border); border-radius: 6px;
       padding: 10px 12px; margin-bottom: 10px; margin-left: 16px;
+      transition: border-color 0.15s;
     }
-    .subtopic-header { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .subtopic-card.drag-over-card {
+      border-top: 3px solid var(--primary);
+    }
+    .subtopic-header { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; cursor: grab; }
+    .subtopic-header:active { cursor: grabbing; }
     .sub-pill {
       background: #eaeef2; color: var(--text); font-weight: 700; font-size: 12px;
       padding: 4px 8px; border-radius: 5px; min-width: 42px; text-align: center;
+      user-select: none;
     }
 
     .dropzone {
@@ -120,7 +140,7 @@
 
 <div class="status-bar">
   <span id="statusText">Bereit. Lade Daten aus Julian-Blaskowitz/GWI_Knowledgebase...</span>
-  <span>Tipp: Dateien von links in ein Unterkapitel ziehen oder innerhalb eines Unterkapitels umsortieren.</span>
+  <span>Tipp: Kapitel, Unterkapitel und Markdown-Dateien lassen sich alle per Drag &amp; Drop verschieben.</span>
 </div>
 
 <div class="container">
@@ -154,6 +174,11 @@
   let struktur = [];
   let allMarkdownFiles = [];
   let currentFileSha = null;
+  // dragData:
+  // { type: 'pool', fileName }
+  // { type: 'assigned', fileName, kapIdx, subIdx, itemIdx }
+  // { type: 'subtopic', kapIdx, subIdx }
+  // { type: 'kapitel', kapIdx }
   let dragData = null;
 
   window.addEventListener("DOMContentLoaded", () => {
@@ -287,6 +312,30 @@
     poolEl.appendChild(summary);
   }
 
+  function enableCardDragOnHeader(cardEl, headerEl, onDragStartFn) {
+    headerEl.addEventListener("mousedown", e => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") {
+        cardEl.draggable = false;
+      } else {
+        cardEl.draggable = true;
+      }
+    });
+
+    cardEl.addEventListener("dragstart", e => {
+      if (!cardEl.draggable) {
+        e.preventDefault();
+        return;
+      }
+      e.stopPropagation();
+      onDragStartFn();
+    });
+
+    cardEl.addEventListener("dragend", () => {
+      cardEl.draggable = false;
+      dragData = null;
+    });
+  }
+
   function renderKapitel() {
     const container = document.getElementById("kapitelContainer");
     container.innerHTML = "";
@@ -298,16 +347,53 @@
       const kHeader = document.createElement("div");
       kHeader.className = "kapitel-header";
       kHeader.innerHTML = `
+        <span class="drag-handle" title="Kapitel verschieben"></span>
         <span class="num-pill">${kap.Kapitel}</span>
         <input type="text" class="title-input" value="${escapeHtml(kap.title)}" placeholder="Kapiteltitel..."
                oninput="struktur[${kIdx}].title = this.value" />
-        <button onclick="moveKapitel(${kIdx}, -1)" title="Nach oben">Hoch</button>
-        <button onclick="moveKapitel(${kIdx}, 1)" title="Nach unten">Runter</button>
         <button onclick="addSubtopic(${kIdx})">+ Unterkapitel</button>
         <button class="danger" onclick="deleteKapitel(${kIdx})" title="Kapitel löschen">Löschen</button>
       `;
       kCard.appendChild(kHeader);
 
+      // Drag & Drop für Kapitel
+      enableCardDragOnHeader(kCard, kHeader, () => {
+        dragData = { type: "kapitel", kapIdx: kIdx };
+      });
+
+      kCard.addEventListener("dragover", e => {
+        if (!dragData) return;
+        if (dragData.type === "kapitel" && dragData.kapIdx !== kIdx) {
+          e.preventDefault();
+          kCard.classList.add("drag-over-card");
+        } else if (dragData.type === "subtopic" && kap.subtopics.length === 0) {
+          e.preventDefault();
+          kCard.classList.add("drag-over-card");
+        }
+      });
+
+      kCard.addEventListener("dragleave", e => {
+        if (!kCard.contains(e.relatedTarget)) {
+          kCard.classList.remove("drag-over-card");
+        }
+      });
+
+      kCard.addEventListener("drop", e => {
+        if (!dragData) return;
+        if (dragData.type === "kapitel") {
+          e.preventDefault();
+          e.stopPropagation();
+          kCard.classList.remove("drag-over-card");
+          handleDropKapitel(kIdx);
+        } else if (dragData.type === "subtopic" && kap.subtopics.length === 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          kCard.classList.remove("drag-over-card");
+          handleDropSubtopic(kIdx, 0);
+        }
+      });
+
+      // Unterkapitel rendern
       kap.subtopics.forEach((sub, sIdx) => {
         const sCard = document.createElement("div");
         sCard.className = "subtopic-card";
@@ -315,25 +401,56 @@
         const sHeader = document.createElement("div");
         sHeader.className = "subtopic-header";
         sHeader.innerHTML = `
+          <span class="drag-handle" title="Unterkapitel verschieben"></span>
           <span class="sub-pill">${sub.Unterkapitel}</span>
           <input type="text" class="title-input" value="${escapeHtml(sub.title)}" placeholder="Unterkapitel-Titel..."
                  oninput="struktur[${kIdx}].subtopics[${sIdx}].title = this.value" />
-          <button onclick="moveSubtopic(${kIdx}, ${sIdx}, -1)" title="Nach oben">Hoch</button>
-          <button onclick="moveSubtopic(${kIdx}, ${sIdx}, 1)" title="Nach unten">Runter</button>
           <button class="danger" onclick="deleteSubtopic(${kIdx}, ${sIdx})" title="Unterkapitel löschen">Löschen</button>
         `;
         sCard.appendChild(sHeader);
 
+        // Drag & Drop für Unterkapitel
+        enableCardDragOnHeader(sCard, sHeader, () => {
+          dragData = { type: "subtopic", kapIdx: kIdx, subIdx: sIdx };
+        });
+
+        sCard.addEventListener("dragover", e => {
+          if (!dragData || dragData.type !== "subtopic") return;
+          if (dragData.kapIdx === kIdx && dragData.subIdx === sIdx) return;
+          e.preventDefault();
+          e.stopPropagation();
+          sCard.classList.add("drag-over-card");
+        });
+
+        sCard.addEventListener("dragleave", e => {
+          if (!sCard.contains(e.relatedTarget)) {
+            sCard.classList.remove("drag-over-card");
+          }
+        });
+
+        sCard.addEventListener("drop", e => {
+          if (!dragData || dragData.type !== "subtopic") return;
+          e.preventDefault();
+          e.stopPropagation();
+          sCard.classList.remove("drag-over-card");
+          handleDropSubtopic(kIdx, sIdx);
+        });
+
+        // Dropzone für Markdowns innerhalb des Unterkapitels
         const dz = document.createElement("div");
         dz.className = "dropzone";
 
         dz.addEventListener("dragover", e => {
+          if (!dragData || (dragData.type !== "pool" && dragData.type !== "assigned")) return;
           e.preventDefault();
+          e.stopPropagation();
           dz.classList.add("drag-over");
         });
         dz.addEventListener("dragleave", () => dz.classList.remove("drag-over"));
         dz.addEventListener("drop", e => {
+          if (!dragData || (dragData.type !== "pool" && dragData.type !== "assigned")) return;
           e.preventDefault();
+          e.stopPropagation();
           dz.classList.remove("drag-over");
           handleDropOnSubtopic(kIdx, sIdx, sub.markdowns.length);
         });
@@ -356,11 +473,14 @@
             });
 
             item.addEventListener("dragover", e => {
+              if (!dragData || (dragData.type !== "pool" && dragData.type !== "assigned")) return;
               e.preventDefault();
+              e.stopPropagation();
               item.classList.add("drag-over-item");
             });
             item.addEventListener("dragleave", () => item.classList.remove("drag-over-item"));
             item.addEventListener("drop", e => {
+              if (!dragData || (dragData.type !== "pool" && dragData.type !== "assigned")) return;
               e.preventDefault();
               e.stopPropagation();
               item.classList.remove("drag-over-item");
@@ -377,6 +497,32 @@
 
       container.appendChild(kCard);
     });
+  }
+
+  function handleDropKapitel(targetKapIdx) {
+    if (!dragData || dragData.type !== "kapitel") return;
+    const fromIdx = dragData.kapIdx;
+    dragData = null;
+    if (fromIdx === targetKapIdx) return;
+
+    const [movedKap] = struktur.splice(fromIdx, 1);
+    struktur.splice(targetKapIdx, 0, movedKap);
+    renumberAll();
+    renderAll();
+  }
+
+  function handleDropSubtopic(targetKapIdx, targetSubIdx) {
+    if (!dragData || dragData.type !== "subtopic") return;
+    const fromKapIdx = dragData.kapIdx;
+    const fromSubIdx = dragData.subIdx;
+    dragData = null;
+
+    if (fromKapIdx === targetKapIdx && fromSubIdx === targetSubIdx) return;
+
+    const [movedSub] = struktur[fromKapIdx].subtopics.splice(fromSubIdx, 1);
+    struktur[targetKapIdx].subtopics.splice(targetSubIdx, 0, movedSub);
+    renumberAll();
+    renderAll();
   }
 
   function handleDropOnSubtopic(targetKapIdx, targetSubIdx, targetIndex) {
@@ -428,15 +574,6 @@
     renderAll();
   }
 
-  function moveKapitel(kIdx, dir) {
-    const newIdx = kIdx + dir;
-    if (newIdx < 0 || newIdx >= struktur.length) return;
-    const [item] = struktur.splice(kIdx, 1);
-    struktur.splice(newIdx, 0, item);
-    renumberAll();
-    renderAll();
-  }
-
   function addSubtopic(kIdx) {
     struktur[kIdx].subtopics.push({
       Unterkapitel: "",
@@ -449,16 +586,6 @@
 
   function deleteSubtopic(kIdx, sIdx) {
     struktur[kIdx].subtopics.splice(sIdx, 1);
-    renumberAll();
-    renderAll();
-  }
-
-  function moveSubtopic(kIdx, sIdx, dir) {
-    const list = struktur[kIdx].subtopics;
-    const newIdx = sIdx + dir;
-    if (newIdx < 0 || newIdx >= list.length) return;
-    const [item] = list.splice(sIdx, 1);
-    list.splice(newIdx, 0, item);
     renumberAll();
     renderAll();
   }
