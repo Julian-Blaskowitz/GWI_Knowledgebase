@@ -4,6 +4,11 @@
     "title": "Einführung in die Wirtschaftsinformatik",
     "subtopics": [
       {
+        "Unterkapitel": "1.0",
+        "title": "Überblick",
+        "markdowns": []
+      },
+      {
         "Unterkapitel": "1.1",
         "title": "Einleitung",
         "markdowns": [
@@ -23,6 +28,11 @@
     "Kapitel": "2.",
     "title": "Technische Grundlagen der Wirtschaftsinformatik",
     "subtopics": [
+      {
+        "Unterkapitel": "2.0",
+        "title": "Überblick",
+        "markdowns": []
+      },
       {
         "Unterkapitel": "2.1",
         "title": "Daten, Informationen und Wissen",
@@ -49,3 +59,4 @@
     ]
   }
 ]
+
