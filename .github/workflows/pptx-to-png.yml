@@ -3,8 +3,7 @@ name: Convert PPTX to PNG
 on:
   push:
     paths:
-      - 'aktiv/**/*.pptx'
-      - 'passiv/**/*.pptx'
+      - 'inhalte/**/*.pptx'
 
 permissions:
   contents: write
@@ -53,7 +52,7 @@ jobs:
               status, file_path = line.split("\t", 1)
               if not file_path.endswith(".pptx"):
                   continue
-              if not (file_path.startswith("aktiv/") or file_path.startswith("passiv/")):
+              if not file_path.startswith("inhalte/"):
                   continue
 
               parts = file_path.split("/")
@@ -96,3 +95,4 @@ jobs:
           git config --local user.name "github-actions[bot]"
           git add -A assets/
           git diff --staged --quiet || (git commit -m "chore: PNG-Assets aus PowerPoint generiert [skip ci]" && git push)
+
