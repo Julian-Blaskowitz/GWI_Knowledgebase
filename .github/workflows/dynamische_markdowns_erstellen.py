@@ -1,7 +1,7 @@
 import json
 import os
 
-JSON_DATEI = "Vorlesungsstruktur.json"
+JSON_DATEI = os.environ.get("JSON_DATEI", "Vorlesungsstruktur.json")
 DYNAMISCH_ORDNER = "dynamische_inhalte"
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 
