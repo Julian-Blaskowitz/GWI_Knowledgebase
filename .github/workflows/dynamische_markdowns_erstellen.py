@@ -15,7 +15,6 @@ paginate: true
 
 """
 
-
 def baue_3er_folie(kapitel_liste, block_idx, aktives_kap_nr=None, aktives_sub_nr=None):
     """Baut den Folien-Inhalt für den 3er-Block (max. 3 Kapitel pro Folie)."""
     block = kapitel_liste[block_idx * 3 : (block_idx + 1) * 3]
@@ -27,16 +26,21 @@ def baue_3er_folie(kapitel_liste, block_idx, aktives_kap_nr=None, aktives_sub_nr
     ]
 
     for kap in block:
+        sichtbare_subtopics = [
+            sub for sub in kap["subtopics"]
+            if not sub["Unterkapitel"].endswith(".0")
+        ]
+
         # Komplettes Hauptkapitel aktiv (großer Balken + Pfeil)
         if aktives_kap_nr == kap["Kapitel"] and not aktives_sub_nr:
             zeilen.append(f"> **{kap['Kapitel']} {kap['title']}**")
-            for sub in kap["subtopics"]:
+            for sub in sichtbare_subtopics:
                 zeilen.append(f"> - {sub['Unterkapitel']} {sub['title']}")
 
         # Einzelnes Unterkapitel aktiv (schmaler Balken + Pfeil) oder Kapitel inaktiv
         else:
             zeilen.append(f"**{kap['Kapitel']} {kap['title']}**")
-            for sub in kap["subtopics"]:
+            for sub in sichtbare_subtopics:
                 if aktives_sub_nr == sub["Unterkapitel"]:
                     zeilen.append(f"- **{sub['Unterkapitel']} {sub['title']}**")
                 else:
@@ -44,7 +48,6 @@ def baue_3er_folie(kapitel_liste, block_idx, aktives_kap_nr=None, aktives_sub_nr
         zeilen.append("")
 
     return "\n".join(zeilen).strip()
-
 
 def schreibe_falls_neu_oder_geaendert(pfad: str, neuer_inhalt: str) -> bool:
     """Schreibt die Datei nur, wenn sie noch nicht existiert oder sich der Inhalt geändert hat."""
@@ -58,7 +61,6 @@ def schreibe_falls_neu_oder_geaendert(pfad: str, neuer_inhalt: str) -> bool:
         out.write(neuer_inhalt)
     return True
 
-
 def main():
     os.makedirs(DYNAMISCH_ORDNER, exist_ok=True)
 
@@ -67,7 +69,7 @@ def main():
         kapitel_liste = json.load(f)
 
     if not kapitel_liste:
-        print("Vorlesungsstruktur.json ist leer.")
+        print(f"{JSON_DATEI} ist leer.")
         return
 
     anzahl_bloecke = (len(kapitel_liste) + 2) // 3
@@ -135,7 +137,6 @@ def main():
         if basisname not in gueltige_basisnamen:
             os.remove(pfad)
             print(f"Veraltet & gelöscht: {pfad}")
-
 
 if __name__ == "__main__":
     main()
