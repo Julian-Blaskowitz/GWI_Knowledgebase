@@ -108,9 +108,9 @@
 <body>
 
 <header>
-  <h1>GWI Knowledgebase – Struktur.json Editor</h1>
+  <h1>GWI Knowledgebase – Vorlesungsstruktur Editor</h1>
   <div class="toolbar">
-    <input type="password" id="tokenInput" placeholder="GitHub Token (für Speichern / privates Repo)" size="34" />
+    <input type="password" id="tokenInput" placeholder="GitHub Token (für Speichern)" size="30" />
     <button onclick="saveToken()">Token merken</button>
     <button onclick="loadFromGitHub()">Neu laden</button>
     <button onclick="downloadJSON()">JSON herunterladen</button>
@@ -137,7 +137,7 @@
   <!-- Rechte Spalte: Kapitel & Unterkapitel -->
   <div class="panel">
     <h2>
-      <span>Kapitelstruktur (Struktur.json)</span>
+      <span>Kapitelstruktur (Vorlesungsstruktur.json)</span>
       <button class="primary" onclick="addKapitel()">+ Kapitel hinzufügen</button>
     </h2>
     <div id="kapitelContainer"></div>
@@ -148,7 +148,8 @@
   const OWNER = "Julian-Blaskowitz";
   const REPO = "GWI_Knowledgebase";
   const BRANCH = "main";
-  const STRUKTUR_PATH = "Struktur.json";
+  const STRUKTUR_PATH = "Vorlesungsstruktur.json";
+  const API_BASE = "https://github.com" + OWNER + "/" + REPO;
 
   let struktur = [];
   let allMarkdownFiles = [];
@@ -186,9 +187,9 @@
   }
 
   async function loadFromGitHub() {
-    setStatus("Lade Struktur.json und inhalte/ von GitHub...");
+    setStatus("Lade Vorlesungsstruktur.json und inhalte/ von GitHub...");
     try {
-      const resStruktur = await fetch(`https://github.com{OWNER}/${REPO}/contents/${STRUKTUR_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
+      const resStruktur = await fetch(`${API_BASE}/contents/${STRUKTUR_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
         headers: getHeaders()
       });
 
@@ -201,10 +202,10 @@
         struktur = [];
         currentFileSha = null;
       } else {
-        throw new Error(`Fehler beim Laden von Struktur.json (Status ${resStruktur.status}). Falls das Repo privat ist, bitte oben ein Token eintragen.`);
+        throw new Error(`Fehler beim Laden von Vorlesungsstruktur.json (Status ${resStruktur.status}).`);
       }
 
-      const resTree = await fetch(`https://github.com{OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1&t=${Date.now()}`, {
+      const resTree = await fetch(`${API_BASE}/git/trees/${BRANCH}?recursive=1&t=${Date.now()}`, {
         headers: getHeaders()
       });
 
@@ -453,7 +454,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "Struktur.json";
+    a.download = STRUKTUR_PATH;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -465,19 +466,19 @@
       return;
     }
 
-    setStatus("Speichere Struktur.json auf GitHub...");
+    setStatus("Speichere Vorlesungsstruktur.json auf GitHub...");
     try {
       const jsonContent = getFormattedJSON();
       const base64Content = btoa(unescape(encodeURIComponent(jsonContent)));
 
       const body = {
-        message: "chore: Struktur.json über Web-Editor aktualisiert",
+        message: "chore: Vorlesungsstruktur.json über Web-Editor aktualisiert",
         content: base64Content,
         branch: BRANCH
       };
       if (currentFileSha) body.sha = currentFileSha;
 
-      const res = await fetch(`https://github.com{OWNER}/${REPO}/contents/${STRUKTUR_PATH}`, {
+      const res = await fetch(`${API_BASE}/contents/${STRUKTUR_PATH}`, {
         method: "PUT",
         headers: {
           ...getHeaders(),
@@ -493,7 +494,7 @@
 
       const result = await res.json();
       currentFileSha = result.content.sha;
-      setStatus("Struktur.json erfolgreich auf GitHub gespeichert.");
+      setStatus("Vorlesungsstruktur.json erfolgreich auf GitHub gespeichert.");
     } catch (err) {
       setStatus(err.message, true);
     }
@@ -506,3 +507,4 @@
 
 </body>
 </html>
+
