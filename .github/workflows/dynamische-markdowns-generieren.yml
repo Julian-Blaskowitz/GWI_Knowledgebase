@@ -2,6 +2,11 @@ name: Dynamische Markdowns generieren
 
 on:
   workflow_dispatch:
+    inputs:
+      json_datei:
+        description: 'JSON-Datei als Grundlage'
+        required: false
+        default: 'Vorlesungsstruktur.json'
 
 permissions:
   contents: write
@@ -28,17 +33,21 @@ jobs:
         run: npm install -g @marp-team/marp-cli
 
       - name: Dynamische Markdowns generieren
+        env:
+          JSON_DATEI: ${{ github.event.inputs.json_datei || 'Vorlesungsstruktur.json' }}
         run: python .github/workflows/dynamische_markdowns_erstellen.py
 
       - name: Vorschau-PDFs mit Marp erstellen
         run: marp dynamische_inhalte/*.md --theme-set assets/global_css.css --pdf --allow-local-files
 
-      - name: Änderungen in dynamische_inhalte committen
+      - name: Änderungen in dynamische_inhalte committen (und Temp-Datei aufräumen)
         run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.email "41898282+github-actions[bot]@github.com"
           git config --local user.name "github-actions[bot]"
+          if [ -f "Vorlesungsstruktur_temp.json" ]; then
+            git rm -f Vorlesungsstruktur_temp.json
+          fi
           git add dynamische_inhalte/
           git diff --staged --quiet || git commit -m "chore: dynamische_inhalte (MD & PDF) aktualisiert [skip ci]"
           git push
-
 
