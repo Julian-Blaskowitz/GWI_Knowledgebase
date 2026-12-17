@@ -1,6 +1,6 @@
 ---
 marp: true
-theme: global_css_fail
+theme: global_css
 ---
 
 # Daten, Informationen und Wissen (I)
