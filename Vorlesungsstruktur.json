@@ -7,30 +7,24 @@
         "Unterkapitel": "1.0",
         "title": "Überblick",
         "markdowns": [
+          "Einleitung.md",
           "00_Gesamtuebersicht_Inhalt.md",
           "1.0_Kapitel_Inhalt.md"
         ]
       },
       {
         "Unterkapitel": "1.1",
-        "title": "Einleitung",
-        "markdowns": [
-          "1.1_Unterkapitel_Inhalt.md",
-          "Einleitung.md"
-        ]
-      },
-      {
-        "Unterkapitel": "1.2",
         "title": "Forschung und Lehre in der Wirtschaftsinformatik",
         "markdowns": [
-          "1.2_Unterkapitel_Inhalt.md",
+          "1.1_Unterkapitel_Inhalt.md",
           "Forschung_und_Lehre_in_der_Wirtschaftsinformatik.md"
         ]
       },
       {
-        "Unterkapitel": "1.3",
+        "Unterkapitel": "1.2",
         "title": "ki",
         "markdowns": [
+          "1.2_Unterkapitel_Inhalt.md",
           "1.3_Unterkapitel_Inhalt.md"
         ]
       }
