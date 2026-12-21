@@ -45,11 +45,12 @@ Erstellt aus einer hochgeladenen Powerpoint-Datei mit einer Abbildung / einen Mo
 Ausführungart: automatisch  
 Trigger: Upload einer Powerpoint-Datei im Inhalte-Ordner  
 Zielordner: assets (spiegelt die Struktur aus dem Inhalte-Ordner für die jeweilige PNG-Datei)  
-Besonderheit: Benötigt einen lokalen Windows-Runner; es müssen PowerPoint, Git, Python sowie die Python-Bibliotheken pywin32 und Pillow installiert sein.  
-Ablauf:
-1. Powerpoint hochladen
-2. Workflow wird gestartet und warten auf Ausführung des lokalen Runners
-3. Lokalen Runner auf dem eigenen PC den Workflow durchführen lassen (beispielsweise durch die run.cmd Datei in C:\actions-runner\actions-runner)
+Besonderheit: Benötigt einen lokalen Windows-Runner; es müssen PowerPoint, Git, Python sowie die Python-Bibliotheken pywin32 und Pillow installiert sein.   
+
+Ablauf:  
+1. Powerpoint hochladen  
+2. Workflow wird gestartet und warten auf Ausführung des lokalen Runners  
+3. Lokalen Runner auf dem eigenen PC den Workflow durchführen lassen (beispielsweise durch die run.cmd Datei in C:\actions-runner\actions-runner)  
 
 
 **Lokalen Runner einrichten**  
