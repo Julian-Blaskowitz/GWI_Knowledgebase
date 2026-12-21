@@ -9,15 +9,15 @@
         "markdowns": [
           "Einleitung.md",
           "00_Gesamtuebersicht_Inhalt.md",
-          "1.0_Kapitel_Inhalt.md"
+          "1.0_Kapitel_Inhalt.md",
+          "Forschung_und_Lehre_in_der_Wirtschaftsinformatik.md"
         ]
       },
       {
         "Unterkapitel": "1.1",
         "title": "Forschung und Lehre in der Wirtschaftsinformatik",
         "markdowns": [
-          "1.1_Unterkapitel_Inhalt.md",
-          "Forschung_und_Lehre_in_der_Wirtschaftsinformatik.md"
+          "1.1_Unterkapitel_Inhalt.md"
         ]
       },
       {
@@ -25,20 +25,6 @@
         "title": "ki",
         "markdowns": [
           "1.2_Unterkapitel_Inhalt.md"
-        ]
-      },
-      {
-        "Unterkapitel": "1.3",
-        "title": "test",
-        "markdowns": [
-          "1.3_Unterkapitel_Inhalt.md"
-        ]
-      },
-      {
-        "Unterkapitel": "1.4",
-        "title": "test2",
-        "markdowns": [
-          "1.4_Unterkapitel_Inhalt.md"
         ]
       }
     ]
@@ -84,7 +70,7 @@
   },
   {
     "Kapitel": "3.",
-    "title": "Test",
+    "title": "gdbndwjgwergr",
     "subtopics": [
       {
         "Unterkapitel": "3.0",
@@ -95,49 +81,9 @@
       },
       {
         "Unterkapitel": "3.1",
-        "title": "Testunterkapitel",
+        "title": "Testen",
         "markdowns": [
           "3.1_Unterkapitel_Inhalt.md"
-        ]
-      }
-    ]
-  },
-  {
-    "Kapitel": "4.",
-    "title": "Kapitel 4",
-    "subtopics": [
-      {
-        "Unterkapitel": "4.0",
-        "title": "Überblick",
-        "markdowns": [
-          "4.0_Kapitel_Inhalt.md"
-        ]
-      },
-      {
-        "Unterkapitel": "4.1",
-        "title": "DWH",
-        "markdowns": [
-          "4.1_Unterkapitel_Inhalt.md"
-        ]
-      }
-    ]
-  },
-  {
-    "Kapitel": "5.",
-    "title": "Kapitel 5",
-    "subtopics": [
-      {
-        "Unterkapitel": "5.0",
-        "title": "Überblick",
-        "markdowns": [
-          "5.0_Kapitel_Inhalt.md"
-        ]
-      },
-      {
-        "Unterkapitel": "5.1",
-        "title": "SAP",
-        "markdowns": [
-          "5.1_Unterkapitel_Inhalt.md"
         ]
       }
     ]
