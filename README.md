@@ -16,7 +16,7 @@ Generiert aus der Datei Vorlesungsstruktur.json und den darin enthaltenen Angabe
 Ausführungart: manuell  
 Zielordner: Hauptordner  
 
-**powerpoint_zu_png.ym**   
+**powerpoint_zu_png.yml**   
 
 Erstellt aus einer hochgeladenen Powerpoint-Datei mit einer Abbildung / einen Model oder ähnlchem eine PNG-Datei damit diese in die jeweilige Markdown-Datei eingebunden werden kann.  
 Ausführungart: automatisch  
