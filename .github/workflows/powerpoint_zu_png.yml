@@ -1,4 +1,4 @@
-name: Convert PPTX to PNG
+name: Konvertiere Powerpoint zu PNG
 
 on:
   push:
