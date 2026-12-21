@@ -199,10 +199,8 @@
   <div class="toolbar">
     <input type="password" id="tokenInput" placeholder="GitHub Token (für Speichern)" size="30" />
     <button onclick="saveToken()">Token merken</button>
-    <button onclick="loadFromGitHub()">Neu laden</button>
     <button id="updateDynBtn" onclick="updateDynamicMarkdowns()">Dynamische Markdowns aktualisieren</button>
     <button onclick="assignDynamicMarkdowns()">Dynamische Markdowns zuordnen</button>
-    <button onclick="downloadJSON()">JSON herunterladen</button>
     <button class="primary" onclick="saveToGitHub()">Auf GitHub speichern</button>
   </div>
 </header>
@@ -784,16 +782,6 @@
     return JSON.stringify(struktur, null, 2) + "\n";
   }
 
-  function downloadJSON() {
-    const blob = new Blob([getFormattedJSON()], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = STRUKTUR_PATH;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   async function saveToGitHub() {
     const token = document.getElementById("tokenInput").value.trim();
     if (!token) {
@@ -935,5 +923,3 @@
 
 </body>
 </html>
-
-
