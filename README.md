@@ -5,12 +5,12 @@
 
 https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html
 
-Lädt die Vorlesungsstruktur.json Datei als Grundlage für die Struktur.
-Kapitel und Unterkapiteln können erstellt oder gelöscht werden.
-Zuweisung der statischen und dynamischen Markdown-Dateien ist per drag&drop möglich.
-Automatische Erstellung dynamischer Markdowns (Inhaltsverzeichnisse)
-Automatische Zuweisung der dynamischen Markdowns für die Unterkapitel jeweils am Anfang, für die Einleitungskapitel am Ende.
-Speichern der Struktur unter Vorlesungsstruktur.json.
+Lädt die Vorlesungsstruktur.json Datei als Grundlage für die Struktur.  
+Kapitel und Unterkapiteln können erstellt oder gelöscht werden.  
+Zuweisung der statischen und dynamischen Markdown-Dateien ist per drag&drop möglich.  
+Automatische Erstellung dynamischer Markdowns (Inhaltsverzeichnisse).  
+Automatische Zuweisung der dynamischen Markdowns für die Unterkapitel jeweils am Anfang, für die Einleitungskapitel am Ende.  
+Speichern der Struktur unter Vorlesungsstruktur.json.  
 
 Benötigt ein Token da im Hintergrund der Workflow dynamische-markdowns-generieren.yml ausgeführt wird.
 
