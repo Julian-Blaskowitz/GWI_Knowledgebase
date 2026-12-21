@@ -1,0 +1,87 @@
+[
+  {
+    "Kapitel": "1.",
+    "title": "Einführung in die Wirtschaftsinformatik",
+    "subtopics": [
+      {
+        "Unterkapitel": "1.0",
+        "title": "Überblick",
+        "markdowns": [
+          "Einleitung.md",
+          "00_Gesamtuebersicht_Inhalt.md",
+          "1.0_Kapitel_Inhalt.md"
+        ]
+      },
+      {
+        "Unterkapitel": "1.1",
+        "title": "Forschung und Lehre in der Wirtschaftsinformatik",
+        "markdowns": [
+          "1.1_Unterkapitel_Inhalt.md",
+          "Forschung_und_Lehre_in_der_Wirtschaftsinformatik.md"
+        ]
+      },
+      {
+        "Unterkapitel": "1.2",
+        "title": "ki",
+        "markdowns": [
+          "1.2_Unterkapitel_Inhalt.md"
+        ]
+      }
+    ]
+  },
+  {
+    "Kapitel": "2.",
+    "title": "Technische Grundlagen der Wirtschaftsinformatik",
+    "subtopics": [
+      {
+        "Unterkapitel": "2.0",
+        "title": "Überblick",
+        "markdowns": [
+          "2.0_Kapitel_Inhalt.md"
+        ]
+      },
+      {
+        "Unterkapitel": "2.1",
+        "title": "Daten, Informationen und Wissen",
+        "markdowns": [
+          "2.1_Unterkapitel_Inhalt.md",
+          "Daten_Informationen_und_Wissen_01.md",
+          "Daten_Informationen_und_Wissen_02.md"
+        ]
+      },
+      {
+        "Unterkapitel": "2.2",
+        "title": "Nutzungsorientierung in der Wirtschaftsinformatik",
+        "markdowns": [
+          "2.2_Unterkapitel_Inhalt.md",
+          "Usability_und_Nutzungserlebnis.md"
+        ]
+      },
+      {
+        "Unterkapitel": "2.3",
+        "title": "Verhaltens- und Gestaltungsorientierung in der Wirtschaftsinformatik",
+        "markdowns": [
+          "2.3_Unterkapitel_Inhalt.md",
+          "Verhaltens_und_Gestaltungsorientierung_01.md",
+          "Verhaltens_und_Gestaltungsorientierung_02.md"
+        ]
+      }
+    ]
+  },
+  {
+    "Kapitel": "3.",
+    "title": "gdbndwjgwergr",
+    "subtopics": [
+      {
+        "Unterkapitel": "3.0",
+        "title": "Überblick",
+        "markdowns": []
+      },
+      {
+        "Unterkapitel": "3.1",
+        "title": "Testen",
+        "markdowns": []
+      }
+    ]
+  }
+]
