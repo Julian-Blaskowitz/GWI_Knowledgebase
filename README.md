@@ -29,7 +29,7 @@ Besonderheit: Benötigt einen lokalen Windows-Runner; es müssen PowerPoint, Git
 
 1. In der oberen Menüleiste auf Settings klicken.
 2. Zum Bereich Code and automation und scrollen und dort auf Actions klicken.
-3. Auf Runner klicken
+3. Auf Runner klicken.
 4. Dort findest du oben rechts den grünen Button New self-hosted runner.
 5. Die Seite beinhaltet eine Anleitung zur Einrichtung des lokalen Runners.
 
