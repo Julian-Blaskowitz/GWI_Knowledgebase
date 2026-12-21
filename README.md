@@ -4,24 +4,24 @@ https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html
 
 Workflows: 
 
-dynamische-markdowns-generieren.yml
+dynamische-markdowns-generieren.yml  
 
-Generiert aus der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dateien. Dynamische Markdown-Dateien sind die Inhaltsverzeichnisse, die sich abhängig von den platzierten Inhalten in der Vorlesung ändern können.
-Ausführungart: manuell.
-Zielordner: dynamische_Inhalte
+Generiert aus der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dateien. Dynamische Markdown-Dateien sind die Inhaltsverzeichnisse, die sich abhängig von den platzierten Inhalten in der Vorlesung ändern können.  
+Ausführungart: manuell.  
+Zielordner: dynamische_Inhalte  
 
-erstelle_pdf_dateien.yml
+erstelle_pdf_dateien.yml  
 
-Generiert aus der Datei Vorlesungsstruktur.json und den darin enthaltenen Angaben für die Markdown-Dateien die fertigen PDF-Dateien je Kapitel und insgesamt.
-Ausführungart: manuell.
-Zielordner: Hauptordner
+Generiert aus der Datei Vorlesungsstruktur.json und den darin enthaltenen Angaben für die Markdown-Dateien die fertigen PDF-Dateien je Kapitel und insgesamt.  
+Ausführungart: manuell.  
+Zielordner: Hauptordner  
 
-powerpoint_zu_png.yml
+powerpoint_zu_png.yml  
 
 Erstellt aus einer hochgeladenen Powerpoint-Datei mit einer Abbildung / einen Model oder ähnlchem eine PNG-Datei damit diese in die jeweilige Markdown-Datei eingebunden werden kann.
-Ausführungart: automatisch
-Trigger: Upload einer Powerpoint-Datei im Inhalte-Ordner.
-Zielordner: assets (spiegelt die Struktur aus dem Inhalte-Ordner für die jeweilige PNG-Datei)
-Besonderheit: Benötigt einen lokalen Windows-Runner; es müssen PowerPoint, Git, Python sowie die Python-Bibliotheken pywin32 und Pillow installiert sein.
+Ausführungart: automatisch  
+Trigger: Upload einer Powerpoint-Datei im Inhalte-Ordner.  
+Zielordner: assets (spiegelt die Struktur aus dem Inhalte-Ordner für die jeweilige PNG-Datei)  
+Besonderheit: Benötigt einen lokalen Windows-Runner; es müssen PowerPoint, Git, Python sowie die Python-Bibliotheken pywin32 und Pillow installiert sein.  
 
 
