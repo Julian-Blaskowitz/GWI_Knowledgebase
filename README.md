@@ -1,5 +1,5 @@
 
-**Editor**  
+**Vorlesungseditor**  
 
 Öfnen durch folgenden Link:
 
@@ -13,6 +13,17 @@ Automatische Zuweisung der dynamischen Markdowns für die Unterkapitel jeweils a
 Speichern der Struktur unter Vorlesungsstruktur.json.  
 
 Benötigt ein Token da im Hintergrund der Workflow dynamische-markdowns-generieren.yml ausgeführt wird.
+
+**Token erstellen**
+
+Voraussetzung: Schreibberechtigung im Repository vorhanden
+
+1. Auf GitHub oben rechts über das Profilbild → Settings → Developer settings → Personal access tokens → Fine-grained tokens auf Generate new token klicken
+2. Einen Namen für den Token sowie die Gültigkeitsdauer (Expiration) festlegen
+3. Bei Repository access auf Only select repositories gehen und GWI_Knowledgebase auswählen
+4. Unter Repository permissions bei Contents die Berechtigung auf Read and write stellen (optional auch Actions auf Read and write, falls Workflows direkt über den Editor gestartet werden sollen)
+5. Unten auf Generate token klicken und den Token sofort kopieren, weil er danach nicht mehr angezeigt wird
+6. Das Token im Vorlesungsstruktur Editor oben einfügen und auf Token merken klicken
 
 **Workflows:**  
 
@@ -48,5 +59,7 @@ Ablauf:
 3. Auf Runner klicken.
 4. Dort ist oben rechts der grüne Button New self-hosted runner.
 5. Die Seite beinhaltet eine Anleitung zur Einrichtung des lokalen Runners.
+   
+
 
 
