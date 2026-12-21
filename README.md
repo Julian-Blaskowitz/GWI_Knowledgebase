@@ -1,22 +1,22 @@
-Editor öffnen:
+**Editor öffnen:**  
 
 https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html
 
-Workflows: 
+**Workflows:**  
 
-dynamische-markdowns-generieren.yml  
+**dynamische-markdowns-generieren.yml**  
 
 Generiert aus der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dateien. Dynamische Markdown-Dateien sind die Inhaltsverzeichnisse, die sich abhängig von den platzierten Inhalten in der Vorlesung ändern können.  
 Ausführungart: manuell  
 Zielordner: dynamische_Inhalte  
 
-erstelle_pdf_dateien.yml  
+**erstelle_pdf_dateien.yml**  
 
 Generiert aus der Datei Vorlesungsstruktur.json und den darin enthaltenen Angaben für die Markdown-Dateien die fertigen PDF-Dateien je Kapitel und insgesamt.  
 Ausführungart: manuell  
 Zielordner: Hauptordner  
 
-powerpoint_zu_png.yml  
+**powerpoint_zu_png.ym**   
 
 Erstellt aus einer hochgeladenen Powerpoint-Datei mit einer Abbildung / einen Model oder ähnlchem eine PNG-Datei damit diese in die jeweilige Markdown-Datei eingebunden werden kann.  
 Ausführungart: automatisch  
