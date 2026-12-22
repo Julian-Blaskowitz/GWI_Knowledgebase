@@ -4,11 +4,15 @@ Der Editor dient zur visuellen Pflege der Vorlesungsstruktur und ist unter folge
 https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html
 
 
-Funktionen im Überblick:  
-• Strukturverwaltung: Lädt die Vorlesungsstruktur.json als Grundlage. Kapitel und Unterkapitel lassen sich flexibel erstellen, löschen und per Drag & Drop sortieren  
-• Inhaltszuweisung: Statische und dynamische Markdown-Dateien können einfach per Drag & Drop den jeweiligen Kapiteln zugeordnet werden  
-• Dynamische Inhaltsverzeichnisse: Ermöglicht die automatische Generierung der dynamischen Markdown-Dateien sowie deren automatische Platzierung (bei Unterkapiteln jeweils am Anfang, bei Einleitungskapiteln am Ende)  
-• Speichern: Schreibt die aktualisierte Struktur direkt zurück in die Datei Vorlesungsstruktur.json auf GitHub  
+Funktion	Beschreibung
+Strukturverwaltung
+	Lädt die Vorlesungsstruktur.json als Grundlage. Kapitel und Unterkapitel lassen sich flexibel erstellen, löschen und per Drag & Drop sortieren.
+Inhaltszuweisung
+	Statische und dynamische Markdown-Dateien können einfach per Drag & Drop den jeweiligen Kapiteln zugeordnet werden.
+Dynamische Inhaltsverzeichnisse
+	Ermöglicht die automatische Generierung der dynamischen Markdown-Dateien sowie deren automatische Platzierung (bei Unterkapiteln jeweils am Anfang, bei Einleitungskapiteln am Ende).
+Speichern
+	Schreibt die aktualisierte Struktur direkt zurück in die Datei Vorlesungsstruktur.json auf GitHub.
 
 Voraussetzung: Für die Nutzung ist ein GitHub-Token erforderlich, da beim Speichern und Aktualisieren im Hintergrund der Workflow dynamische-markdowns-generieren.yml angestoßen wird  
 
