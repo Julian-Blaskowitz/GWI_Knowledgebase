@@ -41,7 +41,7 @@ Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften
 
 **powerpoint_zu_png.yml**   
 
-Erstellt automatisch PNG-Grafiken aus PowerPoint-Dateien, in denen einzelne Modelle oder Abbildungen freigestellt bzw. isoliert vorbereitet wurden,  
+Erstellt automatisch PNG-Grafiken aus PowerPoint-Dateien, in denen einzelne Modelle oder Abbildungen freigestellt bzw. isoliert vorbereitet wurden,
 sodass diese direkt in das jeweilige Markdown-Dokument integriert werden können.
 • Ausführungsart: Automatischer Start, manuelle Verarbeitung über den lokalen Runner  
 • Zielordner: assets (übernimmt die exakte Ordnerstruktur aus Inhalte als Ablageort für die erzeugten PNG-Dateien)  
