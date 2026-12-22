@@ -2,9 +2,27 @@ import os
 import sys
 import shutil
 import win32com.client
+from PIL import Image, ImageChops, ImageOps
+
+def trim_whitespace(image_path, padding=20):
+    """Schneidet weißen Rand ab und fügt einen gleichmäßigen Abstand hinzu."""
+    with Image.open(image_path) as img:
+        rgb_img = img.convert("RGB")
+        # Weißen Hintergrund als Referenz nehmen
+        bg = Image.new("RGB", rgb_img.size, (255, 255, 255))
+        diff = ImageChops.difference(rgb_img, bg)
+        # Kleines Kompressionsrauschen herausfiltern
+        diff = ImageChops.add(diff, diff, 2.0, -10)
+        bbox = diff.getbbox()
+        
+        if bbox:
+            # Auf den reinen Inhalt zuschneiden
+            cropped = img.crop(bbox)
+            # Gleichmäßigen weißen Rahmen (padding in Pixeln) ergänzen
+            result = ImageOps.expand(cropped, border=padding, fill=(255, 255, 255))
+            result.save(image_path)
 
 def convert_pptx_to_png(pptx_files):
-    # PowerPoint im Hintergrund starten
     powerpoint = win32com.client.Dispatch("PowerPoint.Application")
     
     try:
@@ -14,8 +32,6 @@ def convert_pptx_to_png(pptx_files):
                 print(f"Datei nicht gefunden: {pptx_abs_path}")
                 continue
 
-            # Gespiegelten Zielpfad in assets/ berechnen
-            # Aus "statische_inhalte/Ordner/Datei.pptx" wird "assets/Ordner/Datei.png"
             clean_rel = pptx_rel_path.replace("\\", "/")
             if clean_rel.startswith("statische_inhalte/"):
                 sub_path = clean_rel[len("statische_inhalte/"):]
@@ -26,30 +42,27 @@ def convert_pptx_to_png(pptx_files):
             png_abs_path = os.path.abspath(png_rel_path)
             os.makedirs(os.path.dirname(png_abs_path), exist_ok=True)
 
-            # PowerPoint öffnet Datei ohne sichtbares Fenster
             presentation = powerpoint.Presentations.Open(pptx_abs_path, WithWindow=False)
             try:
-                # Temporärer Export-Ordner (PowerPoint exportiert pro Folie eine PNG: Folie1.PNG, Folie2.PNG, ...)
                 temp_dir = os.path.abspath("_temp_slides")
                 if os.path.exists(temp_dir):
                     shutil.rmtree(temp_dir)
                 os.makedirs(temp_dir)
 
-                # Alle Folien als PNG exportieren (17 = ppSaveAsPNG)
                 presentation.SaveAs(temp_dir, 17)
 
                 slides = sorted(os.listdir(temp_dir))
                 if len(slides) == 1:
-                    # Bei 1 Folie direkt als <Dateiname>.png speichern
                     shutil.move(os.path.join(temp_dir, slides[0]), png_abs_path)
-                    print(f"Erstellt: {png_rel_path}")
+                    trim_whitespace(png_abs_path, padding=20)
+                    print(f"Erstellt & zugeschnitten: {png_rel_path}")
                 elif len(slides) > 1:
-                    # Bei mehreren Folien als <Dateiname>_1.png, <Dateiname>_2.png usw. speichern
                     base_no_ext = os.path.splitext(png_abs_path)[0]
                     for idx, slide_file in enumerate(slides, start=1):
                         target = f"{base_no_ext}_{idx}.png"
                         shutil.move(os.path.join(temp_dir, slide_file), target)
-                        print(f"Erstellt: {target}")
+                        trim_whitespace(target, padding=20)
+                        print(f"Erstellt & zugeschnitten: {target}")
             finally:
                 presentation.Close()
                 if os.path.exists("_temp_slides"):
@@ -58,7 +71,6 @@ def convert_pptx_to_png(pptx_files):
         powerpoint.Quit()
 
 if __name__ == "__main__":
-    # Alle übergebenen Dateipfade aus dem Workflow verarbeiten
     files_to_process = sys.argv[1:]
     if files_to_process:
         convert_pptx_to_png(files_to_process)
