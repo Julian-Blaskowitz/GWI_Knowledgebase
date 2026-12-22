@@ -35,31 +35,31 @@ Zielordner: dynamische_Inhalte
 
 **erstelle_pdf_dateien.yml**  
 
-Generiert aus der Datei Vorlesungsstruktur.json und den darin enthaltenen Angaben für die Markdown-Dateien die fertigen PDF-Dateien je Kapitel und insgesamt.  
-Ausführungart: manuell  
-Zielordner: Hauptordner  
+Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften Markdown-Dateien die fertigen PDF-Dokumente sowohl für jedes einzelne Kapitel als auch als Gesamtdokument.  
+• Ausführungsart: Manuell  
+• Zielordner: Hauptordner des Projekts  
 
 **powerpoint_zu_png.yml**   
 
-Erstellt aus einer hochgeladenen Powerpoint-Datei mit einer Abbildung / einen Model oder ähnlchem eine PNG-Datei damit diese in die jeweilige Markdown-Datei eingebunden werden kann.  
-Ausführungart: automatisch  
-Trigger: Upload einer Powerpoint-Datei im Inhalte-Ordner  
-Zielordner: assets (spiegelt die Struktur aus dem Inhalte-Ordner für die jeweilige PNG-Datei)  
-Besonderheit: Benötigt einen lokalen Windows-Runner; es müssen PowerPoint, Git, Python sowie die Python-Bibliotheken pywin32 und Pillow installiert sein.   
+Erstellt automatisch PNG-Grafiken aus PowerPoint-Dateien, in denen einzelne Modelle oder Abbildungen freigestellt bzw. isoliert vorbereitet wurden,  
+sodass diese direkt in das jeweilige Markdown-Dokument integriert werden können.
+• Ausführungsart: Automatischer Start, manuelle Verarbeitung über den lokalen Runner  
+• Zielordner: assets (übernimmt die exakte Ordnerstruktur aus Inhalte als Ablageort für die erzeugten PNG-Dateien)  
+• Besonderheit: Erfordert einen lokalen Windows-Runner mit installiertem Microsoft PowerPoint, Git und Python sowie den Python-Bibliotheken pywin32 und Pillow
 
 Ablauf:  
-1. Powerpoint-Datei im hochladen  
-2. Workflow wird gestartet und warten auf Ausführung des lokalen Runners  
-3. Lokalen Runner auf dem eigenen PC den Workflow durchführen lassen (beispielsweise durch die run.cmd Datei in C:\actions-runner\actions-runner)  
+1. Datei hochladen: Laden Sie die PowerPoint-Datei in den Ordner Inhalte unter dem entsprechenden Thema hoch  
+2. Workflow-Start abwarten: Der automatisierte Workflow startet daraufhin und wartet auf die Verarbeitung durch einen lokalen Runner  
+3. Lokalen Runner ausführen: Starten Sie den Runner auf Ihrem eigenen PC (z. B. über die Datei run.cmd unter C:\actions-runner\actions-runner), damit der Workflow ausgeführt wird  
 
 
 **Lokalen Runner einrichten**  
 
-1. In der oberen Menüleiste auf Settings klicken.
-2. Zum Bereich Code and automation und scrollen und dort auf Actions klicken.
-3. Auf Runner klicken.
-4. Dort ist oben rechts der grüne Button New self-hosted runner.
-5. Die Seite beinhaltet eine Anleitung zur Einrichtung des lokalen Runners.
+1. In der oberen Menüleiste auf Settings klicken  
+2. Zum Bereich Code and automation und scrollen und dort auf Actions klicken  
+3. Auf Runner klicken  
+4. Dort ist oben rechts der grüne Button New self-hosted runner  
+5. Die Seite beinhaltet eine Anleitung zur Einrichtung des lokalen Runners  
    
 **Design**  
 
