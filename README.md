@@ -2,7 +2,7 @@
 **Vorlesungseditor**  
 
 Der Editor dient zur visuellen Pflege der Vorlesungsstruktur und ist unter folgendem Link erreichbar:  
-[GWI Knowledgebase – Struktur-Editor] (https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html)  
+https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html
 
 
 Funktionen im Überblick:  
