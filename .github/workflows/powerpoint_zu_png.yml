@@ -64,7 +64,9 @@ jobs:
           git config --local user.email "41898282+github-actions[bot]@github.com"
           git config --local user.name "github-actions[bot]"
           git add assets/
-          git diff --staged --quiet || git commit -m "chore: PNG-Assets aktualisiert [skip ci]"
-          git pull --rebase origin main
-          git push origin main
+          if (git status --porcelain assets/) {
+            git commit -m "chore: PNG-Assets aktualisiert [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          }
 
