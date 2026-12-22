@@ -3,6 +3,11 @@ marp: true
 theme: global_css
 ---
 
+h1 {
+  font-size: 1.4em;
+  padding-right: 160px; /* Verhindert Überlappung mit dem Logo */
+}
+
 # Verhaltens- und Gestaltungsorientierung in der Wirtschaftsinformatik (I)
 
 * Die **Verhaltensorientierung** adressiert den Nutzer und dessen Verhalten bei der **Verwendung von Informationssystemen**.
