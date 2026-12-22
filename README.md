@@ -52,12 +52,12 @@ Erzeugt auf Basis der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dat
 **Ausführungsart:** Manuell oder automatisch durch den Editor    
 **Zielordner:** dynamische_Inhalte   
 
-## erstelle_pdf_dateien.yml  
+## erstelle_pdf_dateien_vorlesung.yml
 
-Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften Markdown-Dateien die fertigen PDF-Dokumente sowohl für jedes einzelne Kapitel als auch als Gesamtdokument.  
+Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften Markdown-Dateien die fertigen PDF-Dokumente für die Vorlesung sowohl für jedes einzelne Kapitel als auch als Gesamtdokument.
 
 **Ausführungsart:** Manuell    
-**Zielordner:** Hauptordner des Projekts     
+**Zielordner:** pdf_dateien/aktuelles_datum (und Nummerierung bei mehreren Erstellungen an einem Tag)
 
 ## powerpoint_zu_png.yml  
 
