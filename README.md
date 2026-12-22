@@ -1,5 +1,5 @@
 
-**#Vorlesungseditor**  
+**# Vorlesungseditor**  
 
 Der Editor dient zur visuellen Pflege der Vorlesungsstruktur und ist unter folgendem Link erreichbar:  
 https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html
@@ -13,7 +13,7 @@ Funktionen im Überblick:
 
 Voraussetzung: Für die Nutzung ist ein GitHub-Token erforderlich, da beim Speichern und Aktualisieren im Hintergrund der Workflow dynamische-markdowns-generieren.yml angestoßen wird  
 
-**#Token erstellen**
+**# Token erstellen**
 
 Voraussetzung: Schreibberechtigung im Repository vorhanden
 
@@ -24,21 +24,21 @@ Voraussetzung: Schreibberechtigung im Repository vorhanden
 5. Unten auf Generate token klicken und den Token sofort kopieren, weil er danach nicht mehr angezeigt wird
 6. Das Token im Vorlesungseditor oben einfügen und auf Token merken klicken
 
-**#Workflows:**  
+**# Workflows:**  
 
-**##dynamische-markdowns-generieren.yml**  
+**## dynamische-markdowns-generieren.yml**  
 
 Erzeugt auf Basis der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dateien also die Inhaltsverzeichnisse, die sich je nach den platzierten Inhalten innerhalb der Vorlesung automatisch anpassen. Zusätzlich werden die entsprechenden PDF-Dateien als Vorschau generiert.
 • Ausführungsart: Manuell
 • Zielordner: dynamische_Inhalte
 
-**##erstelle_pdf_dateien.yml**  
+**## erstelle_pdf_dateien.yml**  
 
 Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften Markdown-Dateien die fertigen PDF-Dokumente sowohl für jedes einzelne Kapitel als auch als Gesamtdokument.  
 • Ausführungsart: Manuell  
 • Zielordner: Hauptordner des Projekts  
 
-**##powerpoint_zu_png.yml**   
+**## powerpoint_zu_png.yml**   
 
 Erstellt automatisch PNG-Grafiken aus PowerPoint-Dateien, in denen einzelne Modelle oder Abbildungen freigestellt bzw. isoliert vorbereitet wurden,
 sodass diese direkt in das jeweilige Markdown-Dokument integriert werden können.
@@ -52,7 +52,7 @@ Ablauf:
 3. Lokalen Runner ausführen: Starten Sie den Runner auf Ihrem eigenen PC (z. B. über die Datei run.cmd unter C:\actions-runner\actions-runner), damit der Workflow ausgeführt wird  
 
 
-**#Lokalen Runner einrichten**  
+**# Lokalen Runner einrichten**  
 
 1. In der oberen Menüleiste auf Settings klicken  
 2. Zum Bereich Code and automation und scrollen und dort auf Actions klicken  
@@ -60,7 +60,7 @@ Ablauf:
 4. Dort ist oben rechts der grüne Button New self-hosted runner  
 5. Die Seite beinhaltet eine Anleitung zur Einrichtung des lokalen Runners  
    
-**#Design**  
+**# Design**  
 
 Für die einheitliche Gestaltung aller Markdown-Dateien wird eine globale CSS-Vorlage verwendet.   
 Diese Datei liegt im assets-Ordner und definiert neben dem allgemeinen Layout auch das Aussehen von Kopf- und Fußzeile.  
