@@ -55,7 +55,7 @@ jobs:
         if: steps.find_pptx.outputs.files != ''
         shell: powershell
         run: |
-          python dein_skript.py ${{ steps.find_pptx.outputs.files }}
+          python .github/workflows/powerpoint_zu_png.py ${{ steps.find_pptx.outputs.files }}
 
       - name: Generierte PNGs pushen
         if: steps.find_pptx.outputs.files != ''
