@@ -35,7 +35,7 @@ Erzeugt auf Basis der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dat
 
 ## erstelle_pdf_dateien.yml  
 
-Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften Markdown-Dateien die fertigen PDF-Dokumente sowohl für jedes einzelne Kapitel als auch als Gesamtdokument.  
+Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften Markdown-Dateien die fertigen PDF-Dokumente sowohl für jedes einzelne Kapitel als auch als Gesamtdokument.   
 • Ausführungsart: Manuell  
 • Zielordner: Hauptordner des Projekts  
 
