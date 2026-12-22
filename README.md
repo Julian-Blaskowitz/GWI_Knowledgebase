@@ -1,7 +1,7 @@
 
 **Vorlesungseditor**  
 
-Öfnen durch folgenden Link:
+ÖfFnen durch folgenden Link:
 
 https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html
 
