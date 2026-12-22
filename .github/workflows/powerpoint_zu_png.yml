@@ -3,6 +3,9 @@ name: PowerPoint zu PNG
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   convert:
     runs-on: self-hosted
@@ -14,7 +17,7 @@ jobs:
 
       - name: Geänderte oder neue PowerPoints finden
         id: find_pptx
-        shell: pwsh
+        shell: powershell
         run: |
           # Sucht den letzten Commit, in dem PNGs generiert wurden
           $lastCommit = git log -n 1 --grep="chore: PNG-Assets aus PowerPoint generiert" --format="%H"
@@ -46,6 +49,5 @@ jobs:
           git diff --staged --quiet || git commit -m "chore: PNG-Assets aus PowerPoint generiert [skip ci]"
           git pull --rebase origin main
           git push origin main
-
 
 
