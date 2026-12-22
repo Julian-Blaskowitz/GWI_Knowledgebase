@@ -23,7 +23,7 @@ Voraussetzung: Schreibberechtigung im Repository vorhanden
 3. Bei Repository access auf Only select repositories gehen und GWI_Knowledgebase auswählen
 4. Unter Repository permissions bei Contents die Berechtigung auf Read and write stellen (optional auch Actions auf Read and write, falls Workflows direkt über den Editor gestartet werden sollen)
 5. Unten auf Generate token klicken und den Token sofort kopieren, weil er danach nicht mehr angezeigt wird
-6. Das Token im Vorlesungsstruktur Editor oben einfügen und auf Token merken klicken
+6. Das Token im Vorlesungseditor oben einfügen und auf Token merken klicken
 
 **Workflows:**  
 
