@@ -10,4 +10,5 @@ theme: global_css
   * ***Value in Use*** auf der Seite der Kunden.
 * Die **Gebrauchstauglichkeit** (Usability) und das **Nutzungserlebnis** (User Experience) sind für die erfolgreiche Nutzung von Informationssystemen erfolgskritisch!
 
-![Usability und Nutzungserlebnis](../../assets/Nutzungsorientierung_in_der_Wirtschaftsinformatik/Usability_und_Nutzungserlebnis.png)
+![Usability und Nutzungserlebnis](../../../assets/Vorlesungsunterlagen/Nutzungsorientierung_in_der_Wirtschaftsinformatik/Usability_und_Nutzungserlebnis.png)
+
