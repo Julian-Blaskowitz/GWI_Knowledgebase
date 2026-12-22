@@ -48,7 +48,7 @@ Zielordner: assets (spiegelt die Struktur aus dem Inhalte-Ordner für die jeweil
 Besonderheit: Benötigt einen lokalen Windows-Runner; es müssen PowerPoint, Git, Python sowie die Python-Bibliotheken pywin32 und Pillow installiert sein.   
 
 Ablauf:  
-1. Powerpoint hochladen  
+1. Powerpoint-Datei im hochladen  
 2. Workflow wird gestartet und warten auf Ausführung des lokalen Runners  
 3. Lokalen Runner auf dem eigenen PC den Workflow durchführen lassen (beispielsweise durch die run.cmd Datei in C:\actions-runner\actions-runner)  
 
@@ -61,6 +61,9 @@ Ablauf:
 4. Dort ist oben rechts der grüne Button New self-hosted runner.
 5. Die Seite beinhaltet eine Anleitung zur Einrichtung des lokalen Runners.
    
+**Design**  
 
+Für die einheitliche Gestaltung aller Markdown-Dateien wird eine globale CSS-Vorlage verwendet.   
+Diese Datei liegt im assets-Ordner und definiert neben dem allgemeinen Layout auch das Aussehen von Kopf- und Fußzeile.  
 
 
