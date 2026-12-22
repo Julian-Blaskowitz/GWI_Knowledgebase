@@ -1,11 +1,6 @@
 name: PowerPoint zu PNG
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'statische_inhalte/**/*.pptx'
-      - 'assets/**'
   workflow_dispatch:
 
 permissions:
@@ -69,4 +64,3 @@ jobs:
             git pull --rebase origin main
             git push origin main
           }
-
