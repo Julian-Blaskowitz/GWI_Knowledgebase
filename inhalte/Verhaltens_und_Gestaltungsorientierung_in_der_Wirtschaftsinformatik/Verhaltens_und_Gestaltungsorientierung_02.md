@@ -3,10 +3,10 @@ marp: true
 theme: global_css_fail
 ---
 
+<!--
 <style scoped>
 h1 {
-  font-size: 1.4em;
-  padding-right: 160px; /* Verhindert Überlappung mit dem Logo */
+  font-size: 28px !important;
 }
 </style>
 
