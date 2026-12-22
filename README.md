@@ -63,9 +63,11 @@ Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften
 
 Erstellt automatisch PNG-Grafiken aus PowerPoint-Dateien, in denen einzelne Modelle oder Abbildungen freigestellt bzw. isoliert vorbereitet wurden,
 sodass diese direkt in das jeweilige Markdown-Dokument integriert werden können.  
+Bei der Erstellung der PNG-Datei wird umrandender Whitespace automatisch auf einen gleichmäßigen Abstand von 20 Pixeln reduziert.  
 
-**Ausführungsart:** Automatischer Start, manuelle Verarbeitung über den lokalen Runner  
-**Zielordner:** assets (übernimmt die exakte Ordnerstruktur aus Inhalte als Ablageort für die erzeugten PNG-Dateien)   
+**Bedingungen für eine PNG-Datei-Erstellung:** Im gespiegelten Zielordner unter assets/ ist entweder noch keine passende PNG-Datei vorhanden oder die PowerPoint-Datei wurde nach der letzten Erstellung der zugehörigen PNG-Datei geändert.  
+**Ausführungsart:** Manueller Start und Verarbeitung über den lokalen Runner  
+**Zielordner:** assets (übernimmt die exakte Ordnerstruktur aus statische_inhalte als Ablageort für die erzeugten PNG-Dateien)   
 **Besonderheit:** Erfordert einen lokalen Windows-Runner mit installiertem Microsoft PowerPoint, Git und Python sowie den Python-Bibliotheken pywin32 und Pillow  
 
 **Ablauf:**  
