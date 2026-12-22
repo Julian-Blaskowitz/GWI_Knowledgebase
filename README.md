@@ -1,18 +1,17 @@
 
 **Vorlesungseditor**  
 
-ÖfFnen durch folgenden Link:
+Der Editor dient zur visuellen Pflege der Vorlesungsstruktur und ist unter folgendem Link erreichbar:  
+[GWI Knowledgebase – Struktur-Editor] (https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html)  
 
-https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html
 
-Lädt die Vorlesungsstruktur.json Datei als Grundlage für die Struktureditierung.  
-Kapitel und Unterkapiteln können erstellt oder gelöscht werden.  
-Zuweisung der statischen und dynamischen Markdown-Dateien ist per drag&drop möglich.  
-Automatische Erstellung dynamischer Markdowns (Inhaltsverzeichnisse).  
-Automatische Zuweisung der dynamischen Markdowns für die Unterkapitel jeweils am Anfang, für die Einleitungskapitel am Ende.  
-Speichern der Struktur unter Vorlesungsstruktur.json.  
+Funktionen im Überblick:  
+• Strukturverwaltung: Lädt die Vorlesungsstruktur.json als Grundlage. Kapitel und Unterkapitel lassen sich flexibel erstellen, löschen und per Drag & Drop sortieren  
+• Inhaltszuweisung: Statische und dynamische Markdown-Dateien können einfach per Drag & Drop den jeweiligen Kapiteln zugeordnet werden  
+• Dynamische Inhaltsverzeichnisse: Ermöglicht die automatische Generierung der dynamischen Markdown-Dateien sowie deren automatische Platzierung (bei Unterkapiteln jeweils am Anfang, bei Einleitungskapiteln am Ende)  
+• Speichern: Schreibt die aktualisierte Struktur direkt zurück in die Datei Vorlesungsstruktur.json auf GitHub  
 
-Benötigt ein Token da im Hintergrund der Workflow dynamische-markdowns-generieren.yml ausgeführt wird.
+Voraussetzung: Für die Nutzung ist ein GitHub-Token erforderlich, da beim Speichern und Aktualisieren im Hintergrund der Workflow dynamische-markdowns-generieren.yml angestoßen wird  
 
 **Token erstellen**
 
@@ -29,9 +28,9 @@ Voraussetzung: Schreibberechtigung im Repository vorhanden
 
 **dynamische-markdowns-generieren.yml**  
 
-Generiert aus der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dateien. Dynamische Markdown-Dateien sind die Inhaltsverzeichnisse, die sich abhängig von den platzierten Inhalten in der Vorlesung ändern können.  
-Ausführungart: manuell  
-Zielordner: dynamische_Inhalte  
+Erzeugt auf Basis der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dateien also die Inhaltsverzeichnisse, die sich je nach den platzierten Inhalten innerhalb der Vorlesung automatisch anpassen. Zusätzlich werden die entsprechenden PDF-Dateien als Vorschau generiert.
+• Ausführungsart: Manuell
+• Zielordner: dynamische_Inhalte
 
 **erstelle_pdf_dateien.yml**  
 
