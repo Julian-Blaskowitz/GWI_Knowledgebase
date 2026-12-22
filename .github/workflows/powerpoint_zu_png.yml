@@ -3,7 +3,7 @@ name: Konvertiere Powerpoint zu PNG
 on:
   push:
     paths:
-      - 'inhalte/**/*.pptx'
+      - 'statische_inhalte/**/*.pptx'
 
 permissions:
   contents: write
@@ -52,7 +52,7 @@ jobs:
               status, file_path = line.split("\t", 1)
               if not file_path.endswith(".pptx"):
                   continue
-              if not file_path.startswith("inhalte/"):
+              if not file_path.startswith("statische_inhalte/"):
                   continue
 
               parts = file_path.split("/")
@@ -91,8 +91,9 @@ jobs:
       - name: Generierte PNGs committen und pushen
         shell: cmd
         run: |
-          git config --local user.email "41898282+github-actions[bot]@https://github.com"
+          git config --local user.email "41898282+github-actions[bot]@github.com"
           git config --local user.name "github-actions[bot]"
           git add -A assets/
           git diff --staged --quiet || (git commit -m "chore: PNG-Assets aus PowerPoint generiert [skip ci]" && git push)
+
 
