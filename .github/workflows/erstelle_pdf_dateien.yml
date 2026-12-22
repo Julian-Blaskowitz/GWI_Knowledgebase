@@ -28,9 +28,9 @@ jobs:
           from datetime import datetime
           from zoneinfo import ZoneInfo
 
-          JSON_DATEI = "Vorlesungsstruktur.json"
+          JSON_DATEI = "vorlesungsstruktur.json"
           SUCH_ORDNER = ["inhalte", "dynamische_inhalte"]
-          BASIS_ORDNER = "PDF-Dateien"
+          BASIS_ORDNER = "pdf_dateien"
 
           def erstelle_zielordner() -> str:
               # Aktuelles Datum in deutscher Zeitzone (TT_MM_JJJJ)
