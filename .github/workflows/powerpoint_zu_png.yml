@@ -1,99 +1,51 @@
-name: Konvertiere Powerpoint zu PNG
+name: PowerPoint zu PNG
 
 on:
-  push:
-    paths:
-      - 'statische_inhalte/**/*.pptx'
-
-permissions:
-  contents: write
+  workflow_dispatch:
 
 jobs:
   convert:
     runs-on: self-hosted
-
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0 # Wichtig, damit Git den Verlauf durchsuchen kann
 
-      - name: Geänderte PPTX-Dateien mit PowerPoint konvertieren
-        shell: python
+      - name: Geänderte oder neue PowerPoints finden
+        id: find_pptx
+        shell: pwsh
         run: |
-          import os
-          import subprocess
-          import win32com.client
-          from PIL import Image, ImageChops, ImageOps
+          # Sucht den letzten Commit, in dem PNGs generiert wurden
+          $lastCommit = git log -n 1 --grep="chore: PNG-Assets aus PowerPoint generiert" --format="%H"
+          
+          if ([string]::IsNullOrWhiteSpace($lastCommit)) {
+            # Falls noch nie gelaufen: Alle PPTX-Dateien nehmen
+            $files = git ls-files "*.pptx"
+          } else {
+            # Alle seitdem hinzugefügten (A), kopierten (C) oder geänderten (M) PPTX-Dateien
+            $files = git diff --name-only --diff-filter=ACM $lastCommit HEAD -- "*.pptx"
+          }
+          
+          # Liste als String speichern (falls dein Skript Dateipfade als Argumente nimmt)
+          $fileList = ($files -join " ")
+          echo "files=$fileList" >> $env:GITHUB_OUTPUT
+          echo "Gefundene Dateien: $fileList"
 
-          EXPORT_BREITE_PX = 3840
-          PADDING_PX = 20
+      - name: PowerPoints in PNG umwandeln
+        if: steps.find_pptx.outputs.files != ''
+        run: |
+          python dein_skript.py ${{ steps.find_pptx.outputs.files }}
 
-          def crop_and_center(img_path: str, padding: int = 20) -> None:
-              with Image.open(img_path) as img:
-                  rgb_img = img.convert("RGB")
-                  bg_color = rgb_img.getpixel((0, 0))
-                  bg = Image.new("RGB", rgb_img.size, bg_color)
-
-                  diff = ImageChops.difference(rgb_img, bg)
-                  diff = ImageChops.add(diff, diff, 2.0, -10)
-                  bbox = diff.getbbox()
-
-                  if bbox:
-                      cropped = img.crop(bbox)
-                      final_img = ImageOps.expand(cropped, border=padding, fill=bg_color)
-                      final_img.save(img_path, "PNG")
-
-          cmd = ["git", "diff", "--name-status", "--diff-filter=AMD", "HEAD~1", "HEAD"]
-          changes = subprocess.check_output(cmd).decode("utf-8").splitlines()
-
-          pptx_tasks = []
-          for line in changes:
-              status, file_path = line.split("\t", 1)
-              if not file_path.endswith(".pptx"):
-                  continue
-              if not file_path.startswith("statische_inhalte/"):
-                  continue
-
-              parts = file_path.split("/")
-              sub_path = os.path.join(*parts[1:])
-              target_png = os.path.join("assets", os.path.splitext(sub_path)[0] + ".png")
-              pptx_tasks.append((status, file_path, target_png))
-
-          if pptx_tasks:
-              powerpoint = win32com.client.Dispatch("PowerPoint.Application")
-              try:
-                  for status, file_path, target_png in pptx_tasks:
-                      if os.path.exists(target_png):
-                          os.remove(target_png)
-
-                      if status == "D":
-                          continue
-
-                      abs_pptx = os.path.abspath(file_path)
-                      abs_png = os.path.abspath(target_png)
-                      os.makedirs(os.path.dirname(abs_png), exist_ok=True)
-
-                      print(f"Konvertiere: {file_path} -> {target_png}")
-                      prs = powerpoint.Presentations.Open(abs_pptx, WithWindow=False)
-                      try:
-                          folie_breite = prs.PageSetup.SlideWidth
-                          folie_hoehe = prs.PageSetup.SlideHeight
-                          ziel_hoehe_px = int(EXPORT_BREITE_PX * (folie_hoehe / folie_breite))
-                          prs.Slides[1].Export(abs_png, "PNG", EXPORT_BREITE_PX, ziel_hoehe_px)
-                      finally:
-                          prs.Close()
-
-                      crop_and_center(abs_png, padding=PADDING_PX)
-              finally:
-                  powerpoint.Quit()
-
-      - name: Generierte PNGs committen und pushen
-        shell: cmd
+      - name: Generierte PNGs pushen
+        if: steps.find_pptx.outputs.files != ''
         run: |
           git config --local user.email "41898282+github-actions[bot]@github.com"
           git config --local user.name "github-actions[bot]"
-          git add -A assets/
-          git diff --staged --quiet || (git commit -m "chore: PNG-Assets aus PowerPoint generiert [skip ci]" && git push)
+          git add assets/
+          git diff --staged --quiet || git commit -m "chore: PNG-Assets aus PowerPoint generiert [skip ci]"
+          git pull --rebase origin main
+          git push origin main
+
 
 
