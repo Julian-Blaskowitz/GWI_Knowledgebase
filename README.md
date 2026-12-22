@@ -1,3 +1,21 @@
+# Ordnerstruktur
+
+## .github/workflows/
+Beinhaltet die Workflows und Hilfsdateien falls notwendig.
+
+## inhalte
+Beinhaltet je Thema die statischen Markdown-Dateien sowie – falls Abbildungen vorliegen – die entsprechenden PowerPoint-Dateien.
+
+## dynamische_inhalte
+Beinhaltet die Markdown-Dateien für die dynamischen Inhaltsverzeichnisse inklusive der zugehörigen PDF-Vorschau.
+
+## assets
+Beinhaltet die globale CSS-Datei sowie Bilder, die in die Markdown-Dateien eingebunden werden. Durch einen Workflow wird dabei die Ordnerstruktur des inhalte-Ordners exakt gespiegelt.  
+Beispiel:  
+https://github.com/Julian-Blaskowitz/GWI_Knowledgebase/tree/main/**inhalte**/Daten_Informationen_und_Wissen (beinhaltet Markdown- und Powerpoint-Dateien)  
+https://github.com/Julian-Blaskowitz/GWI_Knowledgebase/tree/main/**assets**/Daten_Informationen_und_Wissen (beinhaltet PNG-Dateien die aus den Powerpoint-Dateien gebildet werden)  
+
+
 # Vorlesungseditor  
 
 Der Editor dient zur visuellen Pflege der Vorlesungsstruktur und ist unter folgendem Link erreichbar:  
