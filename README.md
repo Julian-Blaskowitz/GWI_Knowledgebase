@@ -12,7 +12,7 @@ https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html
 | **Speichern** | Schreibt die aktualisierte Struktur direkt zurück in die Datei `Vorlesungsstruktur.json` auf GitHub. |
 
 
-Voraussetzung: Für die Nutzung ist ein GitHub-Token erforderlich, da beim Speichern und Aktualisieren im Hintergrund der Workflow dynamische-markdowns-generieren.yml angestoßen wird  
+Voraussetzung: Für die Nutzung ist ein GitHub-Token erforderlich, da beim Speichern und Aktualisieren im Hintergrund der Workflow dynamische-markdowns-generieren.yml ausgeführt wird  
 
 ## Token erstellen
 
