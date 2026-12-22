@@ -48,8 +48,8 @@ li::before {
    ========================================================= */
 header {
   position: absolute;
-  top: 25px;
-  right: 10px;
+  top: 15px;
+  right: 15px;
   left: 70px;
   height: 75px;
   display: flex;
