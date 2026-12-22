@@ -16,5 +16,6 @@ h1 {
 
 <p class="bsp">Bspw. Technologieakzeptanz (nach Davis (1989)):</p>
 
-![Technologieakzeptanz nach Davis](../../assets/Verhaltens_und_Gestaltungsorientierung_in_der_Wirtschaftsinformatik/Technologieakzeptanz_nach_Davis.png)
+![Technologieakzeptanz nach Davis](../../../assets/Vorlesungsunterlagen/Verhaltens_und_Gestaltungsorientierung_in_der_Wirtschaftsinformatik/Technologieakzeptanz_nach_Davis.png)
+
 
