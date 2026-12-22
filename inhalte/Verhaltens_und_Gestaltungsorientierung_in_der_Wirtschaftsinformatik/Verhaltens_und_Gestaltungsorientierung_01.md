@@ -3,10 +3,12 @@ marp: true
 theme: global_css
 ---
 
+<style scoped>
 h1 {
   font-size: 1.4em;
   padding-right: 160px; /* Verhindert Überlappung mit dem Logo */
 }
+</style>
 
 # Verhaltens- und Gestaltungsorientierung in der Wirtschaftsinformatik (I)
 
