@@ -33,7 +33,7 @@ jobs:
           from zoneinfo import ZoneInfo
 
           JSON_DATEI = "vorlesungsstruktur.json"
-          SUCH_ORDNER = ["inhalte", "dynamische_inhalte"]
+          SUCH_ORDNER = ["statische_inhalte/Vorlesungsunterlagen", "dynamische_inhalte"]
           BASIS_ORDNER = "pdf_dateien"
 
           def erstelle_zielordner() -> str:
@@ -74,7 +74,7 @@ jobs:
                   if len(parts) >= 3:
                       content = parts[2].strip()
 
-              # Relative Bildpfade (../../assets/ oder ../assets/) auf Hauptverzeichnis anpassen
+              # Relative Bildpfade (../../../assets/ oder ../../assets/) auf Hauptverzeichnis anpassen
               content = re.sub(r'\((\.\./)+assets/', '(assets/', content)
               return content
 
@@ -104,7 +104,7 @@ jobs:
                   for md_name in sub.get("markdowns", []):
                       pfad = finde_datei(md_name)
                       if not pfad:
-                          print(f"Warnung: '{md_name}' weder in inhalte/ noch in dynamische_inhalte/ gefunden.")
+                          print(f"Warnung: '{md_name}' nicht in {SUCH_ORDNER} gefunden.")
                           continue
 
                       folie = lade_bereinigte_folie(pfad)
