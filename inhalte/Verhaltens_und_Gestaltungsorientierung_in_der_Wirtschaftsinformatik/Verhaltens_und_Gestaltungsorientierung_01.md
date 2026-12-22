@@ -3,7 +3,6 @@ marp: true
 theme: global_css
 ---
 
-<!--
 <style scoped>
 h1 {
   font-size: 28px !important;
