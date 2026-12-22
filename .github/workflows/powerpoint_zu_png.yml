@@ -1,6 +1,11 @@
 name: PowerPoint zu PNG
 
 on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'statische_inhalte/**/*.pptx'
+      - 'assets/**'
   workflow_dispatch:
 
 permissions:
@@ -13,41 +18,53 @@ jobs:
       - name: Repository auschecken
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Wichtig, damit Git den Verlauf durchsuchen kann
+          fetch-depth: 0
 
-      - name: Geänderte oder neue PowerPoints finden
+      - name: Fehlende oder veraltete PNGs ermitteln
         id: find_pptx
         shell: powershell
         run: |
-          # Sucht den letzten Commit, in dem PNGs generiert wurden
-          $lastCommit = git log -n 1 --grep="chore: PNG-Assets aus PowerPoint generiert" --format="%H"
-          
-          if ([string]::IsNullOrWhiteSpace($lastCommit)) {
-            # Falls noch nie gelaufen: Alle PPTX-Dateien nehmen
-            $files = git ls-files "*.pptx"
-          } else {
-            # Alle seitdem hinzugefügten (A), kopierten (C) oder geänderten (M) PPTX-Dateien
-            $files = git diff --name-only --diff-filter=ACM $lastCommit HEAD -- "*.pptx"
+          # Alle PPTX-Dateien unter statische_inhalte/ finden
+          $pptxFiles = git ls-files "statische_inhalte/*.pptx"
+          $toConvert = @()
+
+          foreach ($pptx in $pptxFiles) {
+            # Pfad spiegeln: "statische_inhalte/..." -> "assets/..." und ".pptx" -> ".png"
+            $relativePath = $pptx -replace '^statische_inhalte/', ''
+            $pngPath = "assets/" + [System.IO.Path]::ChangeExtension($relativePath, ".png")
+
+            if (-not (Test-Path $pngPath)) {
+              # Kriterium 1: Gespiegelte PNG existiert noch nicht
+              $toConvert += "`"$pptx`""
+            } else {
+              # Kriterium 2: PPTX wurde nach der letzten PNG geändert
+              $pptxDate = [int](git log -1 --format="%ct" -- "$pptx")
+              $pngDate  = [int](git log -1 --format="%ct" -- "$pngPath")
+
+              if ($pptxDate -gt $pngDate) {
+                $toConvert += "`"$pptx`""
+              }
+            }
           }
-          
-          # Liste als String speichern (falls dein Skript Dateipfade als Argumente nimmt)
-          $fileList = ($files -join " ")
+
+          $fileList = ($toConvert -join " ")
           echo "files=$fileList" >> $env:GITHUB_OUTPUT
-          echo "Gefundene Dateien: $fileList"
+          echo "Zu verarbeitende Dateien: $fileList"
 
       - name: PowerPoints in PNG umwandeln
         if: steps.find_pptx.outputs.files != ''
+        shell: powershell
         run: |
           python dein_skript.py ${{ steps.find_pptx.outputs.files }}
 
       - name: Generierte PNGs pushen
         if: steps.find_pptx.outputs.files != ''
+        shell: powershell
         run: |
           git config --local user.email "41898282+github-actions[bot]@github.com"
           git config --local user.name "github-actions[bot]"
           git add assets/
-          git diff --staged --quiet || git commit -m "chore: PNG-Assets aus PowerPoint generiert [skip ci]"
+          git diff --staged --quiet || git commit -m "chore: PNG-Assets aktualisiert [skip ci]"
           git pull --rebase origin main
           git push origin main
-
 
