@@ -234,7 +234,7 @@
   <!-- Rechte Spalte: Kapitel & Unterkapitel -->
   <div class="panel">
     <h2>
-      <span>Kapitelstruktur (Vorlesungsstruktur.json)</span>
+      <span>Kapitelstruktur (vorlesungsstruktur.json)</span>
       <button class="primary" onclick="addKapitel()">+ Kapitel hinzufügen</button>
     </h2>
     <div id="kapitelContainer"></div>
@@ -255,7 +255,7 @@
   const OWNER = "Julian-Blaskowitz";
   const REPO = "GWI_Knowledgebase";
   const BRANCH = "main";
-  const STRUKTUR_PATH = "Vorlesungsstruktur.json";
+  const STRUKTUR_PATH = "vorlesungsstruktur.json";
   const TEMP_STRUKTUR_PATH = "Vorlesungsstruktur_temp.json";
   const WORKFLOW_NAME = "Dynamische Markdowns generieren";
   const API_BASE = "https://" + "api.github." + "com/repos/" + OWNER + "/" + REPO;
@@ -312,7 +312,7 @@
   }
 
   async function loadFromGitHub() {
-    setStatus("Lade Vorlesungsstruktur.json, inhalte/ und dynamische_inhalte/ von GitHub...");
+    setStatus("Lade vorlesungsstruktur.json, inhalte/ und dynamische_inhalte/ von GitHub...");
     try {
       const resStruktur = await fetch(`${API_BASE}/contents/${STRUKTUR_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
         headers: getHeaders()
@@ -327,7 +327,7 @@
         struktur = [];
         currentFileSha = null;
       } else {
-        throw new Error(`Fehler beim Laden von Vorlesungsstruktur.json (Status ${resStruktur.status}).`);
+        throw new Error(`Fehler beim Laden von vorlesungsstruktur.json (Status ${resStruktur.status}).`);
       }
 
       const resTree = await fetch(`${API_BASE}/git/trees/${BRANCH}?recursive=1&t=${Date.now()}`, {
@@ -789,13 +789,13 @@
       return;
     }
 
-    setStatus("Speichere Vorlesungsstruktur.json auf GitHub...");
+    setStatus("Speichere vorlesungsstruktur.json auf GitHub...");
     try {
       const jsonContent = getFormattedJSON();
       const base64Content = btoa(unescape(encodeURIComponent(jsonContent)));
 
       const body = {
-        message: "chore: Vorlesungsstruktur.json über Web-Editor aktualisiert",
+        message: "chore: vorlesungsstruktur.json über Web-Editor aktualisiert",
         content: base64Content,
         branch: BRANCH
       };
@@ -817,7 +817,7 @@
 
       const result = await res.json();
       currentFileSha = result.content.sha;
-      setStatus("Vorlesungsstruktur.json erfolgreich auf GitHub gespeichert.");
+      setStatus("vorlesungsstruktur.json erfolgreich auf GitHub gespeichert.");
     } catch (err) {
       setStatus(err.message, true);
     }
