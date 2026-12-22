@@ -12,8 +12,8 @@ Beinhaltet die Markdown-Dateien für die dynamischen Inhaltsverzeichnisse inklus
 ## assets
 Beinhaltet die globale CSS-Datei sowie Bilder, die in die Markdown-Dateien eingebunden werden. Durch einen Workflow wird dabei die Ordnerstruktur des inhalte-Ordners exakt gespiegelt.  
 Beispiel:  
-https://github.com/Julian-Blaskowitz/GWI_Knowledgebase/tree/main/**inhalte**/Daten_Informationen_und_Wissen (beinhaltet Markdown- und Powerpoint-Dateien)  
-https://github.com/Julian-Blaskowitz/GWI_Knowledgebase/tree/main/**assets**/Daten_Informationen_und_Wissen (beinhaltet PNG-Dateien die aus den Powerpoint-Dateien gebildet werden)  
+**inhalte**/Daten_Informationen_und_Wissen (beinhaltet Markdown- und Powerpoint-Dateien)  
+**assets**/Daten_Informationen_und_Wissen (beinhaltet PNG-Dateien die aus den Powerpoint-Dateien gebildet werden)  
 
 
 # Vorlesungseditor  
