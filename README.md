@@ -30,7 +30,7 @@ Voraussetzung: Schreibberechtigung im Repository vorhanden
 ## dynamische-markdowns-generieren.yml  
 
 Erzeugt auf Basis der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dateien also die Inhaltsverzeichnisse, die sich je nach den platzierten Inhalten innerhalb der Vorlesung automatisch anpassen. Zusätzlich werden die entsprechenden PDF-Dateien als Vorschau generiert.
-• Ausführungsart: Manuell  
+• Ausführungsart: Manuell oder automatisch durch den Editor
 • Zielordner: dynamische_Inhalte
 
 ## erstelle_pdf_dateien.yml  
