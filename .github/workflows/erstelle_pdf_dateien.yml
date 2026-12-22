@@ -25,9 +25,25 @@ jobs:
           import re
           import subprocess
           import textwrap
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
 
           JSON_DATEI = "Vorlesungsstruktur.json"
           SUCH_ORDNER = ["inhalte", "dynamische_inhalte"]
+          BASIS_ORDNER = "PDF-Dateien"
+
+          def erstelle_zielordner() -> str:
+              # Aktuelles Datum in deutscher Zeitzone (TT_MM_JJJJ)
+              heute = datetime.now(ZoneInfo("Europe/Berlin")).strftime("%d_%m_%Y")
+              ziel_pfad = os.path.join(BASIS_ORDNER, heute)
+              
+              zaehler = 2
+              while os.path.exists(ziel_pfad):
+                  ziel_pfad = os.path.join(BASIS_ORDNER, f"{heute}_{zaehler:02d}")
+                  zaehler += 1
+                  
+              os.makedirs(ziel_pfad, exist_ok=True)
+              return ziel_pfad
 
           def bereinige_dateiname(text: str) -> str:
               text = (
@@ -70,6 +86,9 @@ jobs:
           with open(JSON_DATEI, "r", encoding="utf-8") as f:
               kapitel_liste = json.load(f)
 
+          ziel_ordner = erstelle_zielordner()
+          print(f"Zielordner erstellt: {ziel_ordner}")
+
           gesamt_folien = []
           erstellte_pdfs = []
 
@@ -91,7 +110,7 @@ jobs:
 
               if kap_folien:
                   temp_md = f"temp_kapitel_{idx:02d}.md"
-                  kap_pdf = f"Kapitel_{idx:02d}_{bereinige_dateiname(kap_titel)}.pdf"
+                  kap_pdf = os.path.join(ziel_ordner, f"Kapitel_{idx:02d}_{bereinige_dateiname(kap_titel)}.pdf")
 
                   with open(temp_md, "w", encoding="utf-8") as out:
                       out.write(global_frontmatter + "\n\n" + "\n\n---\n\n".join(kap_folien) + "\n")
@@ -109,7 +128,7 @@ jobs:
 
           if gesamt_folien:
               temp_gesamt_md = "temp_gesamt.md"
-              gesamt_pdf = "GWI_Gesamt.pdf"
+              gesamt_pdf = os.path.join(ziel_ordner, "GWI_Gesamt.pdf")
 
               with open(temp_gesamt_md, "w", encoding="utf-8") as out:
                   out.write(global_frontmatter + "\n\n" + "\n\n---\n\n".join(gesamt_folien) + "\n")
@@ -132,9 +151,8 @@ jobs:
         run: |
           git config --local user.email "41898282+github-actions[bot]@github.com"
           git config --local user.name "github-actions[bot]"
-          git add GWI_Gesamt.pdf Kapitel_*.pdf
+          git add PDF-Dateien/
           if ! git diff --staged --quiet; then
             git commit -m "docs: Gesamt- und Kapitel-PDFs aus Vorlesungsstruktur.json aktualisiert [skip ci]"
             git push
           fi
-
