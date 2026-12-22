@@ -29,13 +29,15 @@ Voraussetzung: Schreibberechtigung im Repository vorhanden
 
 ## dynamische-markdowns-generieren.yml  
 
-Erzeugt auf Basis der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dateien also die Inhaltsverzeichnisse, die sich je nach den platzierten Inhalten innerhalb der Vorlesung automatisch anpassen. Zusätzlich werden die entsprechenden PDF-Dateien als Vorschau generiert.
+Erzeugt auf Basis der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dateien also die Inhaltsverzeichnisse, die sich je nach den platzierten Inhalten innerhalb der Vorlesung automatisch anpassen. Zusätzlich werden die entsprechenden PDF-Dateien als Vorschau generiert.  
+
 • Ausführungsart: Manuell oder automatisch durch den Editor  
 • Zielordner: dynamische_Inhalte
 
 ## erstelle_pdf_dateien.yml  
 
-Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften Markdown-Dateien die fertigen PDF-Dokumente sowohl für jedes einzelne Kapitel als auch als Gesamtdokument.   
+Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften Markdown-Dateien die fertigen PDF-Dokumente sowohl für jedes einzelne Kapitel als auch als Gesamtdokument.  
+
 • Ausführungsart: Manuell  
 • Zielordner: Hauptordner des Projekts  
 
@@ -43,6 +45,7 @@ Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften
 
 Erstellt automatisch PNG-Grafiken aus PowerPoint-Dateien, in denen einzelne Modelle oder Abbildungen freigestellt bzw. isoliert vorbereitet wurden,
 sodass diese direkt in das jeweilige Markdown-Dokument integriert werden können.  
+
 • Ausführungsart: Automatischer Start, manuelle Verarbeitung über den lokalen Runner  
 • Zielordner: assets (übernimmt die exakte Ordnerstruktur aus Inhalte als Ablageort für die erzeugten PNG-Dateien)  
 • Besonderheit: Erfordert einen lokalen Windows-Runner mit installiertem Microsoft PowerPoint, Git und Python sowie den Python-Bibliotheken pywin32 und Pillow
