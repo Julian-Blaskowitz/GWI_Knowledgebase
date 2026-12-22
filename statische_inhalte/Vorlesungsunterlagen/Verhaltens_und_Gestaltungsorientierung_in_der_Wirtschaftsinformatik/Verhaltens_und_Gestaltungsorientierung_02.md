@@ -16,4 +16,5 @@ h1 {
 
 <p class="bsp">Bspw. Drei-Zyklen-Modell:</p>
 
-![Drei-Zyklen-Modell](../../assets/Verhaltens_und_Gestaltungsorientierung_in_der_Wirtschaftsinformatik/Drei-Zyklen-Modell.png)
+![Drei-Zyklen-Modell](../../../assets/Vorlesungsunterlagen/Verhaltens_und_Gestaltungsorientierung_in_der_Wirtschaftsinformatik/Drei-Zyklen-Modell.png)
+
