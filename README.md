@@ -71,9 +71,9 @@ Bei der Erstellung der PNG-Datei wird umrandender Whitespace automatisch auf ein
 **Besonderheit:** Erfordert einen lokalen Windows-Runner mit installiertem Microsoft PowerPoint, Git und Python sowie den Python-Bibliotheken pywin32 und Pillow  
 
 **Ablauf:**  
-1. Datei hochladen: Laden Sie die PowerPoint-Datei in den Ordner Inhalte unter dem entsprechenden Thema hoch  
-2. Workflow-Start abwarten: Der automatisierte Workflow startet daraufhin und wartet auf die Verarbeitung durch einen lokalen Runner  
-3. Lokalen Runner ausführen: Starten Sie den Runner auf Ihrem eigenen PC (z. B. über die Datei run.cmd unter C:\actions-runner\actions-runner), damit der Workflow ausgeführt wird  
+1. Datei(en) hochladen oder ersetzen: Die PowerPoint-Datei in den Ordner statische_inhalte unter dem entsprechenden Thema neu hochladen oder die bestehende Datei ersetzen, da eine direkte Bearbeitung in GitHub nicht möglich ist.  
+2. Workflow starten: Unter Actions den Workflow starten, sobald das Hochladen oder Ersetzen der PowerPoint-Dateien abgeschlossen ist.  
+3. Lokalen Runner ausführen: Den Runner auf dem eigenen PC starten (z. B. über die Datei run.cmd unter C:\actions-runner\actions-runner), damit der Workflow ausgeführt wird.   
 
 
 # Lokalen Runner einrichten  
