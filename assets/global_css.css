@@ -48,10 +48,10 @@ li::before {
    ========================================================= */
 header {
   position: absolute;
-  top: 24px;
-  right: 50px;
+  top: 0;
+  right: 0;
   left: 70px;
-  height: 62px;
+  height: 75px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -62,9 +62,10 @@ header {
 
   background-image: url('https://github.com/Julian-Blaskowitz/GWI_Knowledgebase/blob/main/assets/whs-logo.PNG?raw=true');
   background-repeat: no-repeat;
-  background-position: right center;
+  background-position: right top;
   background-size: contain;
 }
+
 
 footer {
   position: absolute;
