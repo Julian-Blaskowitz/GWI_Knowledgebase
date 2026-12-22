@@ -16,7 +16,7 @@ Voraussetzung: Für die Nutzung ist ein GitHub-Token erforderlich, da beim Speic
 
 ## Token erstellen
 
-### Voraussetzung: Schreibberechtigung im Repository vorhanden
+**Voraussetzung: Schreibberechtigung im Repository vorhanden**  
 
 1. Auf GitHub oben rechts über das Profilbild → Settings → Developer settings → Personal access tokens → Fine-grained tokens auf Generate new token klicken
 2. Einen Namen für den Token sowie die Gültigkeitsdauer (Expiration) festlegen
@@ -31,26 +31,26 @@ Voraussetzung: Für die Nutzung ist ein GitHub-Token erforderlich, da beim Speic
 
 Erzeugt auf Basis der Datei Vorlesungsstruktur.json die dynamischen Markdown-Dateien also die Inhaltsverzeichnisse, die sich je nach den platzierten Inhalten innerhalb der Vorlesung automatisch anpassen. Zusätzlich werden die entsprechenden PDF-Dateien als Vorschau generiert.  
 
-### Ausführungsart: Manuell oder automatisch durch den Editor  
-### Zielordner: dynamische_Inhalte
+**Ausführungsart: Manuell oder automatisch durch den Editor**   
+**Zielordner: dynamische_Inhalte**  
 
 ## erstelle_pdf_dateien.yml  
 
 Erzeugt auf Basis der Datei Vorlesungsstruktur.json sowie den darin verknüpften Markdown-Dateien die fertigen PDF-Dokumente sowohl für jedes einzelne Kapitel als auch als Gesamtdokument.  
 
-### Ausführungsart: Manuell  
-### Zielordner: Hauptordner des Projekts  
+**Ausführungsart: Manuell**    
+**Zielordner: Hauptordner des Projekts**    
 
 ## powerpoint_zu_png.yml  
 
 Erstellt automatisch PNG-Grafiken aus PowerPoint-Dateien, in denen einzelne Modelle oder Abbildungen freigestellt bzw. isoliert vorbereitet wurden,
 sodass diese direkt in das jeweilige Markdown-Dokument integriert werden können.  
 
-### Ausführungsart: Automatischer Start, manuelle Verarbeitung über den lokalen Runner  
-### Zielordner: assets (übernimmt die exakte Ordnerstruktur aus Inhalte als Ablageort für die erzeugten PNG-Dateien)  
-### Besonderheit: Erfordert einen lokalen Windows-Runner mit installiertem Microsoft PowerPoint, Git und Python sowie den Python-Bibliotheken pywin32 und Pillow
+**Ausführungsart: Automatischer Start, manuelle Verarbeitung über den lokalen Runner**    
+**Zielordner: assets (übernimmt die exakte Ordnerstruktur aus Inhalte als Ablageort für die erzeugten PNG-Dateien)**  
+**Besonderheit: Erfordert einen lokalen Windows-Runner mit installiertem Microsoft PowerPoint, Git und Python sowie den Python-Bibliotheken pywin32 und Pillow**  
 
-### Ablauf:  
+**Ablauf:**  
 1. Datei hochladen: Laden Sie die PowerPoint-Datei in den Ordner Inhalte unter dem entsprechenden Thema hoch  
 2. Workflow-Start abwarten: Der automatisierte Workflow startet daraufhin und wartet auf die Verarbeitung durch einen lokalen Runner  
 3. Lokalen Runner ausführen: Starten Sie den Runner auf Ihrem eigenen PC (z. B. über die Datei run.cmd unter C:\actions-runner\actions-runner), damit der Workflow ausgeführt wird  
