@@ -5,7 +5,7 @@
 
 https://julian-blaskowitz.github.io/GWI_Knowledgebase/Strukturerstellung.html
 
-Lädt die Vorlesungsstruktur.json Datei als Grundlage für die Struktur.  
+Lädt die Vorlesungsstruktur.json Datei als Grundlage für die Struktureditierung.  
 Kapitel und Unterkapiteln können erstellt oder gelöscht werden.  
 Zuweisung der statischen und dynamischen Markdown-Dateien ist per drag&drop möglich.  
 Automatische Erstellung dynamischer Markdowns (Inhaltsverzeichnisse).  
