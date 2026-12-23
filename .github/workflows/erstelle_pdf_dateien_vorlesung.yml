@@ -34,7 +34,7 @@ jobs:
 
           JSON_DATEI = "vorlesungsstruktur.json"
           SUCH_ORDNER = ["statische_inhalte/Vorlesungsunterlagen", "dynamische_inhalte"]
-          BASIS_ORDNER = "pdf_dateien"
+          BASIS_ORDNER = os.path.join("pdf_dateien", "vorlesung")
 
           def erstelle_zielordner() -> str:
               # Aktuelles Datum in deutscher Zeitzone (TT_MM_JJJJ)
@@ -155,10 +155,11 @@ jobs:
         run: |
           git config --local user.email "41898282+github-actions[bot]@github.com"
           git config --local user.name "github-actions[bot]"
-          git add pdf_dateien/
+          git add pdf_dateien/vorlesung/
           if ! git diff --staged --quiet; then
-            git commit -m "docs: Gesamt- und Kapitel-PDFs aus vorlesungsstruktur.json aktualisiert [skip ci]"
+            git commit -m "docs: Gesamt- und Kapitel-PDFs aus vorlesungsstruktur.json erstellt [skip ci]"
             git pull --rebase
             git push
           fi
+
 
