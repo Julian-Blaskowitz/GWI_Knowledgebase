@@ -2,10 +2,17 @@
 
 @import 'default';
 
+@font-face {
+  font-family: 'Univers 45 Light';
+  src: url('./fonts/Univers45Light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+}
+
 section {
   background-color: #ffffff;
   color: #1a1a1a;
-  font-family: 'Segoe UI', 'Calibri', 'Liberation Sans', sans-serif;
+  font-family: 'Univers 45 Light', 'Arial', 'Liberation Sans', sans-serif;
   padding: 40px 70px 60px 70px;
   justify-content: flex-start;
 }
