@@ -3,8 +3,8 @@
 ## .github/workflows/
 Beinhaltet die Workflows und Hilfsdateien falls notwendig.
 
-## inhalte
-Beinhaltet je Thema die statischen Markdown-Dateien sowie – falls Abbildungen vorliegen – die entsprechenden PowerPoint-Dateien.
+## statische_inhalte
+Beinhaltet je Thema die statischen Markdown-Dateien sowie falls Abbildungen vorliegen die entsprechenden PowerPoint-Dateien.
 
 ## dynamische_inhalte
 Beinhaltet die Markdown-Dateien für die dynamischen Inhaltsverzeichnisse inklusive der zugehörigen PDF-Vorschau.
