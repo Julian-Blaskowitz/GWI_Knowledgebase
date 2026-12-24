@@ -15,6 +15,8 @@ Beispiel:
 **inhalte**/Daten_Informationen_und_Wissen (beinhaltet Markdown- und Powerpoint-Dateien)  
 **assets**/Daten_Informationen_und_Wissen (beinhaltet PNG-Dateien die aus den Powerpoint-Dateien gebildet werden)  
 
+## pdf_dateien
+Beinhaltet die fertigen PDF-Dateien, die mit MARP erstellt wurden.  
 
 # Vorlesungseditor  
 
